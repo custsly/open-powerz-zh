@@ -1,5 +1,49 @@
 ![open-powerz: open-source app for the POWER-Z KM003C / KM002C USB-C meter](assets/brand/readme-banner.png)
 
+# open-powerz 中文版
+
+这是 [nesquikm/open-powerz](https://github.com/nesquikm/open-powerz) 的非官方中文分支，适用于 POWER-Z KM003C / KM002C。基于 [7b6b9fe](https://github.com/nesquikm/open-powerz/commit/7b6b9fe18ae2de582a30ecc3e3be20c64e19998e)，桌面版版本号沿用 0.14.2，保留 [MIT 许可证及原版权声明](LICENSE)。本项目与 ChargerLAB 无隶属关系。
+
+## 切换语言
+
+打开 **关于 → 设置 → 界面语言**，可选择 **跟随系统**、**简体中文** 或 **English**。英文界面中的路径为 **About → Settings → Interface language**。窗口较窄时，从右上角的 **…** 菜单打开“关于”。
+
+- 默认跟随系统。中文环境显示简体中文，其他环境显示英文。手动切换即时生效，应用会记住选择。
+- **实时测量 → 测试仪设置 → 测试仪语言** 控制仪表屏幕。切换电脑界面语言不会写入测试仪，也不需要断开连接。
+- 桌面端和 Web 端共用翻译。命令行、协议标识符、原始报文和数据文件格式保持原样。未识别的诊断信息保留原文，便于排查。
+- 测量、PD 抓包、协议诱骗等用语参考 POWER-Z Windows 上位机公开教程，具体取舍和来源见[简体中文术语说明](docs/zh-CN-terms.md)。
+
+![中文实时测量窗口，使用内置 PD 9 V / 2 A 模拟设备](docs/images/desktop-zh-CN.png)
+
+图中的读数、测试仪设置和固件提示均来自内置模拟设备。
+
+## macOS 本地构建
+
+准备 Xcode 命令行工具、Rust 1.99.1（见 [rust-toolchain.toml](rust-toolchain.toml)）和 Bun 1.3.14。在仓库根目录执行以下命令。
+
+```sh
+bun install --frozen-lockfile
+cd apps/desktop
+bun run tauri build --bundles app
+```
+
+生成的应用位于 `target/release/bundle/macos/open-powerz-zh.app`（相对于仓库根目录）。它使用独立的应用标识，可与英文原版并存。连接实机前，先让其他程序释放同一台测试仪。
+
+如需运行完整的前端单元测试，在仓库根目录另行准备 WebAssembly 模块。
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked
+bun run build:wasm
+bun run check
+bun run lint
+bun run test
+```
+
+下方保留上游英文说明，其中的下载和在线体验链接指向上游版本。构建本仓库源码可使用中文界面。
+
+---
+
 # open-powerz
 
 An open-source, cross-platform (macOS, Linux, Windows) desktop app and CLI for the

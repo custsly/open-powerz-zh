@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import {
     CHART_SERIES,
     seriesStyles,
@@ -30,13 +31,13 @@
   const looks = $derived(style ? seriesLooks(theme, style) : undefined);
 </script>
 
-<div class="legend" role="group" aria-label={label}>
+<div class="legend" role="group" aria-label={t(label)}>
   {#each CHART_SERIES as s, i (s.key)}
     <button
       type="button"
       class="series"
       aria-pressed={visibility[s.key]}
-      title={`Show or hide ${s.label}`}
+      title={t("Show or hide {0}", t(s.label))}
       onclick={() => onToggle(s.key)}
     >
       <svg class="swatch" width="24" height="8" aria-hidden="true">
@@ -51,7 +52,7 @@
           stroke-dasharray={styles[i]?.dash.join(" ") || undefined}
         />
       </svg>
-      {s.label} <span class="unit">({s.unit})</span>
+      {t(s.label)} <span class="unit">({s.unit})</span>
     </button>
   {/each}
 </div>

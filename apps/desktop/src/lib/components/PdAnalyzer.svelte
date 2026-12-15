@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tc } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   import Term from "./Term.svelte";
   import { untrack } from "svelte";
@@ -11,6 +12,9 @@
     directionLabel,
     FollowState,
     hexCells,
+    pdEventName,
+    pdFieldMeaning,
+    pdSummary,
     rowLabel,
     timeLabel,
     visibleRange,
@@ -143,14 +147,14 @@
       String(r.index - pd.firstIndex + 1),
       timeLabel(r.elapsed_ms),
       r.sop ?? "",
-      r.name,
+      message ? r.name : pdEventName(r.name),
       message && r.message_id !== null ? String(r.message_id) : "",
       directionLabel(r.direction),
       message && r.objects !== null ? String(r.objects) : "",
       r.spec_revision ?? "",
       `${r.vbus_v.toFixed(2)} V`,
       `${r.ibus_a.toFixed(2)} A`,
-      r.summary,
+      message ? pdSummary(r.summary) : pdEventName(r.summary),
     ];
   }
 
@@ -450,11 +454,13 @@
 
 {#snippet treeNode(field: PdField, path: string, level: number)}
   {@const open = field.children.length > 0 ? !!expanded[path] : undefined}
+  {@const name = tc("pd", field.name)}
+  {@const meaning = pdFieldMeaning(field.name, field.meaning)}
   <div
     role="treeitem"
     class="node"
     data-path={path}
-    aria-label="{field.name}: {field.meaning}"
+    aria-label="{name}: {meaning}"
     aria-level={level}
     aria-selected={fieldPath === path}
     aria-expanded={open}
@@ -477,8 +483,10 @@
       {:else}
         <span class="twisty"></span>
       {/if}
-      <span class="name">{field.name}</span>
-      <span class="meaning">{field.meaning}</span>
+      <span class="name" title={name === field.name ? name : name + " (" + field.name + ")"}
+        >{name}</span
+      >
+      <span class="meaning" title={meaning}>{meaning}</span>
     </div>
     {#if open}
       <div role="group">
@@ -491,69 +499,69 @@
 {/snippet}
 
 <div class="pd">
-  <div class="toolbar" role="toolbar" aria-label="PD capture">
+  <div class="toolbar" role="toolbar" aria-label={t("PD capture")}>
     <InfoButton key="section.pd" />
     <button
       type="button"
       class="primary"
       disabled={!controls.canStart}
       aria-describedby={controls.reason ? "pd-reason" : undefined}
-      onclick={onStart}>Start capture</button
+      onclick={onStart}>{t("Start capture")}</button
     >
     <button
       type="button"
       disabled={!controls.canStop}
       aria-describedby={controls.reason ? "pd-reason" : undefined}
-      onclick={onStop}>Stop capture</button
+      onclick={onStop}>{t("Stop capture")}</button
     >
-    <button type="button" bind:this={clearButton} onclick={askClear}>Clear capture</button>
+    <button type="button" bind:this={clearButton} onclick={askClear}>{t("Clear capture")}</button>
     <button
       type="button"
       disabled={!connected || pd.opened}
       aria-describedby={controls.reason ? "pd-reason" : undefined}
-      onclick={onSave}>Save capture</button
+      onclick={onSave}>{t("Save capture")}</button
     >
     <button
       type="button"
       disabled={!controls.canOpen}
       aria-describedby={controls.openReason ? "pd-open-reason" : undefined}
-      onclick={onOpen}>Open capture</button
+      onclick={onOpen}>{t("Open capture")}</button
     >
     <button
       type="button"
       disabled={!controls.canOpen}
       aria-describedby={controls.openReason ? "pd-open-reason" : undefined}
-      onclick={onImport}>Import vendor log</button
+      onclick={onImport}>{t("Import vendor log")}</button
     >
-    <button type="button" aria-pressed={following} onclick={resumeFollow}>Follow</button>
+    <button type="button" aria-pressed={following} onclick={resumeFollow}>{t("Follow")}</button>
     {#if controls.reason}
-      <p id="pd-reason" class="reason">{controls.reason}</p>
+      <p id="pd-reason" class="reason">{t(controls.reason)}</p>
     {:else if pd.capturing}
-      <p class="reason" aria-live="polite">Capturing…</p>
+      <p class="reason" aria-live="polite">{t("Capturing…")}</p>
     {/if}
     {#if pd.notice}
-      <p class="reason" role="status">{pd.notice}</p>
+      <p class="reason" role="status">{t(pd.notice)}</p>
     {/if}
     {#if controls.openReason}
-      <p id="pd-open-reason" class="reason">{controls.openReason}</p>
+      <p id="pd-open-reason" class="reason">{t(controls.openReason)}</p>
     {/if}
   </div>
 
-  <div class="toolbar filters" role="group" aria-label="PD filters">
+  <div class="toolbar filters" role="group" aria-label={t("PD filters")}>
     <label class="check">
       <input type="checkbox" bind:checked={showGoodCrc} />
-      Show GoodCRC
+      {t("Show GoodCRC")}
     </label>
-    <label for="pd-type">Message type</label>
+    <label for="pd-type">{t("Message type")}</label>
     <select id="pd-type" bind:value={typeChoice}>
-      <option value="">All</option>
+      <option value="">{t("All")}</option>
       {#each typeOptions as name (name)}
-        <option value={name}>{name}</option>
+        <option value={name}>{pdEventName(name)}</option>
       {/each}
     </select>
     <label for="pd-sop"><Term key="term.sop">SOP</Term></label>
     <select id="pd-sop" bind:value={sopChoice}>
-      <option value="">All</option>
+      <option value="">{t("All")}</option>
       {#each sopOptions as name (name)}
         <option value={name}>{name}</option>
       {/each}
@@ -569,7 +577,7 @@
   <div
     class="grid panel"
     role="grid"
-    aria-label="PD packets"
+    aria-label={t("PD packets")}
     aria-rowcount={positions.length + 1}
     aria-colcount={COLUMNS.length}
     tabindex="0"
@@ -586,7 +594,7 @@
           <div role="columnheader" class="cell">
             {#if name === "VBUS"}<Term key="term.vbus">VBUS</Term>{:else if name === "IBUS"}<Term
                 key="term.ibus">IBUS</Term
-              >{:else}{name}{/if}
+              >{:else}{t(name)}{/if}
           </div>
         {/each}
       </div>
@@ -622,14 +630,14 @@
     </div>
   </div>
 
-  <section class="details panel" aria-label="Packet details">
+  <section class="details panel" aria-label={t("Packet details")}>
     {#if details}
-      <div class="tree" role="tree" aria-label="Fields" tabindex="-1">
+      <div class="tree" role="tree" aria-label={t("Fields")} tabindex="-1">
         {#each details.fields as field, i (i)}
           {@render treeNode(field, String(i), 1)}
         {/each}
       </div>
-      <div class="hex" aria-label="Raw bytes" role="group">
+      <div class="hex" aria-label={t("Raw bytes")} role="group">
         {#each hex as cell, i (i)}
           {#if cell.highlighted}
             <mark data-byte={i}>{cell.text}</mark>
@@ -641,10 +649,10 @@
     {:else}
       <p class="reason">
         {selected === null
-          ? "Select a row to see its fields and bytes."
+          ? t("Select a row to see its fields and bytes.")
           : unavailable
-            ? "Details unavailable."
-            : "Loading…"}
+            ? t("Details unavailable.")
+            : t("Loading…")}
       </p>
     {/if}
   </section>

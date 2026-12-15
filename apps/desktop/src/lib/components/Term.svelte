@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { type GlossaryKey } from "../glossary";
+  import { t } from "../i18n/index.svelte";
   import GlossaryPopover from "./GlossaryPopover.svelte";
   import { glossaryTrigger } from "../infoPopover.svelte";
 
@@ -22,7 +23,7 @@
   data-glossary-key={key}
   aria-expanded={trigger.open}
   aria-controls={trigger.popoverId}
-  title={trigger.entry.short}
+  title={t(trigger.entry.short)}
   onclick={trigger.toggle}>{@render children()}</button
 ><GlossaryPopover {key} id={trigger.popoverId} open={trigger.open} anchor={button} />
 

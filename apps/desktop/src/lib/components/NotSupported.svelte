@@ -5,17 +5,21 @@
    * runs here.
    */
   import { RELEASES_URL } from "../web/features";
+  import { t } from "../i18n/index.svelte";
   import Term from "./Term.svelte";
 </script>
 
 <section class="not-supported" aria-labelledby="not-supported-title">
-  <h2 id="not-supported-title">This browser is not supported</h2>
+  <h2 id="not-supported-title">{t("This browser is not supported")}</h2>
   <p>
-    Connecting a meter needs <Term key="term.webUsbHid">WebUSB or WebHID</Term>: open this page in
-    Chrome or Edge, or get the
-    <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">desktop app</a>.
+    {t("Connecting a meter needs")}
+    <Term key="term.webUsbHid">{t("WebUSB or WebHID")}</Term>{t(
+      ": open this page in Chrome or Edge, or get the ",
+    )}<a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">{t("desktop app")}</a>{t(
+      ".",
+    )}
   </p>
-  <p>The demo meter still works here: pick it in the device list to try the app.</p>
+  <p>{t("The demo meter still works here: pick it in the device list to try the app.")}</p>
 </section>
 
 <style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { tick, type Snippet } from "svelte";
   import { MEASUREMENT_SOURCES, type MeasurementSource } from "../backend";
   import { badgeLabel } from "../format";
@@ -235,7 +236,7 @@
    * session says it gives basic readings only (AC-QFTCWZ.3). */
   const rateNote = $derived(
     session.details?.basic_readings_only
-      ? HID_BASIC_NOTE
+      ? t(HID_BASIC_NOTE)
       : session.state === "rate_locked"
         ? picker.label
         : null,
@@ -264,7 +265,7 @@
 
 {#snippet rateSelect()}
   <select
-    aria-label="Sample rate"
+    aria-label={t("Sample rate")}
     title={picker.label ?? undefined}
     disabled={picker.disabled || held}
     value={rateSps}
@@ -279,14 +280,14 @@
 <!-- Picked before connecting; it cannot change under a running session. -->
 {#snippet sourceSelect()}
   <select
-    aria-label="Measurement source"
-    title="Where the live values come from"
+    aria-label={t("Measurement source")}
+    title={t("Where the live values come from")}
     disabled={session.active || session.flashing}
     value={source}
     onchange={(e) => onSelectSource(e.currentTarget.value as MeasurementSource)}
   >
     {#each MEASUREMENT_SOURCES as option (option.value)}
-      <option value={option.value}>{option.label}</option>
+      <option value={option.value}>{t(option.label)}</option>
     {/each}
   </select>
 {/snippet}
@@ -297,11 +298,11 @@
     class={inMenu ? undefined : "export"}
     role={inMenu ? "menuitem" : undefined}
     tabindex={inMenu ? -1 : undefined}
-    title={holdTitle(held, "Export the session so far to CSV")}
+    title={holdTitle(held, t("Export the session so far to CSV"))}
     disabled={exportJob.running || !canExport || held}
     onclick={() => (inMenu ? pick(onExport) : onExport())}
   >
-    Export
+    {t("Export")}
   </button>
 {/snippet}
 
@@ -311,15 +312,15 @@
     class={inMenu ? undefined : "export-db"}
     role={inMenu ? "menuitem" : undefined}
     tabindex={inMenu ? -1 : undefined}
-    title={holdTitle(held, "Export the session so far to a vendor-layout .db file")}
+    title={holdTitle(held, t("Export the session so far to a vendor-layout .db file"))}
     disabled={exportJob.running || !canExport || held}
     onclick={() => (inMenu ? pick(onExportDb) : onExportDb())}
   >
-    Export .db
+    {t("Export .db")}
   </button>
 {/snippet}
 
-<header class="top-bar" aria-label="Device controls" bind:this={bar}>
+<header class="top-bar" aria-label={t("Device controls")} bind:this={bar}>
   <div
     class="named-meter"
     role={scopeLabel === null ? undefined : "group"}
@@ -336,7 +337,7 @@
           disabled={!session.canToggleConnect || held}
           onclick={onToggleConnect}
         >
-          {session.active ? "Disconnect" : "Connect"}
+          {t(session.active ? "Disconnect" : "Connect")}
         </button>
       {/if}
       <span class="badge" data-state={session.state} role="status" aria-live="polite"
@@ -358,22 +359,22 @@
             class="rec-indicator"
             class:paused={recording.paused}
             role="timer"
-            title={`Recording to CSV: ${recording.indicator}`}
+            title={t("Recording to CSV: {0}", recording.indicator)}
             ><span class="rec-dot" aria-hidden="true"></span><span class="visually-hidden"
-              >Recording:
-            </span>{`${recordingWord(recording.paused)} ${formatRecordingElapsed(recording.elapsedMs)}`}<span
+              >{t("Recording:")}
+            </span>{`${t(recordingWord(recording.paused))} ${formatRecordingElapsed(recording.elapsedMs)}`}<span
               class="narrow-hidden">{recordingRowsSuffix(recording.rows)}</span
             ></span
           >
         {/if}
         <button
           type="button"
-          title={holdTitle(held, "Record to CSV (Space)")}
+          title={holdTitle(held, t("Record to CSV (Space)"))}
           aria-pressed={recording.phase === "recording"}
           disabled={recordDisabled(recording.phase, canRecord, held)}
           onclick={onToggleRecording}
         >
-          {record.label}
+          {t(record.label)}
         </button>
         <RecorderButtons {recording} {held} {onTogglePause} {onRecorderOptions} />
         <!-- The progress fills the disabled Export button's own box, so starting an export
@@ -381,10 +382,14 @@
         <span class="export-slot" class:exporting={exportJob.running}>
           {@render exportButton(false)}
           {#if exportJob.running}
-            {@const count = `Exporting ${exportJob.done.toLocaleString("en-US")} / ${exportJob.total.toLocaleString("en-US")}`}
+            {@const count = t(
+              "Exporting {0} / {1}",
+              exportJob.done.toLocaleString("en-US"),
+              exportJob.total.toLocaleString("en-US"),
+            )}
             <span class="export-progress" role="status" title={count}>
               <progress
-                aria-label="Export progress"
+                aria-label={t("Export progress")}
                 max={exportJob.total || 1}
                 value={exportJob.total > 0 ? exportJob.done : undefined}
               ></progress>
@@ -398,7 +403,7 @@
       <span class="settings-inline">
         <ThemeControl choice={themeChoice} onChoose={onSetTheme} />
         <button type="button" id="top-bar-about" onclick={(e) => onAbout(e.currentTarget)}
-          >About</button
+          >{t("About")}</button
         >
       </span>
       <span class="settings-menu">
@@ -407,7 +412,7 @@
           class="more"
           id="top-bar-more"
           bind:this={moreButton}
-          aria-label={moreMenuLabel(level)}
+          aria-label={t(moreMenuLabel(level))}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           aria-controls={level >= SETTINGS_IN_MENU_LEVEL ? "top-bar-menu" : undefined}
@@ -476,7 +481,7 @@
                   type="button"
                   role="menuitem"
                   tabindex="-1"
-                  onclick={() => pick(() => onAbout(moreButton ?? null))}>About</button
+                  onclick={() => pick(() => onAbout(moreButton ?? null))}>{t("About")}</button
                 >
               </div>
             {/if}

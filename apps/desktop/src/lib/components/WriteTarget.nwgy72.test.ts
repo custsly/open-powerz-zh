@@ -117,7 +117,9 @@ describe("The picker says the picked meter is not connected (AC-NWGY72.3)", () =
 
   it("Refresh reads the device list again", () => {
     const src = readFileSync(new URL("./DevicePicker.svelte", import.meta.url), "utf8");
-    const button = src.match(/<button[^>]*?onclick=\{([^}]*)\}[^>]*>\s*Refresh\s*<\/button>/s);
+    const button = src.match(
+      /<button[^>]*?onclick=\{([^}]*)\}[^>]*>\s*\{t\("Refresh"\)\}\s*<\/button>/s,
+    );
     expect(button).not.toBeNull();
     const handler = button?.[1] ?? "";
     // Either inline or through a named function that calls listDevices.

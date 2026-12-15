@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /**
    * Asked before a firmware update ends running sessions (FR AXHK2F, AC .4): a modal
    * dialog that names each session and says which are recording. It opens with its Keep
@@ -23,7 +24,7 @@
 
   const anyRecording = $derived(sessions.some((s) => s.recording));
   /** What the title and the buttons call what would end. */
-  const noun = $derived(anyRecording ? "recording" : "sessions");
+  const noun = $derived(anyRecording ? t("recording") : t("sessions"));
 
   function focusOnMount(el: HTMLElement): void {
     el.focus();
@@ -67,21 +68,21 @@
     tabindex="-1"
     onkeydown={onKey}
   >
-    <h2 id="firmware-recording-title">End the running {noun}?</h2>
+    <h2 id="firmware-recording-title">{t("End the running {0}?", noun)}</h2>
     <p id="firmware-recording-text">
-      The update disconnects these meters, which ends their sessions.
-      {#if anyRecording}Ending a recording saves the rows written so far.{/if}
+      {t("The update disconnects these meters, which ends their sessions.")}
+      {#if anyRecording}{t("Ending a recording saves the rows written so far.")}{/if}
     </p>
     <ul>
       {#each sessions as session (session.id)}
         <li>
-          {displayMeterLabel(session.label, hideSerial)}{session.recording ? " (recording)" : ""}
+          {displayMeterLabel(session.label, hideSerial)}{session.recording ? t(" (recording)") : ""}
         </li>
       {/each}
     </ul>
     <div class="actions">
-      <button type="button" use:focusOnMount onclick={onKeep}>Keep {noun}</button>
-      <button type="button" class="primary" onclick={onEnd}>End {noun} and update</button>
+      <button type="button" use:focusOnMount onclick={onKeep}>{t("Keep {0}", noun)}</button>
+      <button type="button" class="primary" onclick={onEnd}>{t("End {0} and update", noun)}</button>
     </div>
   </div>
 </div>

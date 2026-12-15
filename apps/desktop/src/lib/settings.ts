@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.svelte";
 import type { ThemeStorage } from "./theme";
 
 /** Whether the switch saved under `key` is on; anything but a saved `"true"` is off. */
@@ -102,20 +103,20 @@ function badNameCharacter(prefix: string): boolean {
  * only count while auto-stop is on. */
 export function recorderSettingsError(s: RecorderSettings): string | null {
   if (badNameCharacter(s.prefix)) {
-    return 'The prefix cannot hold / \\ : * ? " < > | or control characters.';
+    return t('The prefix cannot hold / \\ : * ? " < > | or control characters.');
   }
-  if (s.prefix.startsWith(".")) return "The prefix cannot start with a dot.";
+  if (s.prefix.startsWith(".")) return t("The prefix cannot start with a dot.");
   if (s.autoStop) {
     if (s.belowA === null || !Number.isFinite(s.belowA) || s.belowA <= 0) {
-      return "Enter a current above 0 A for auto-stop.";
+      return t("Enter a current above 0 A for auto-stop.");
     }
     const forMs = autoStopMs(s.forSeconds);
     if (!Number.isSafeInteger(forMs) || forMs < 1) {
-      return "Enter a time above 0 seconds for auto-stop.";
+      return t("Enter a time above 0 seconds for auto-stop.");
     }
   }
   if (s.maxRows === null || !Number.isSafeInteger(s.maxRows) || s.maxRows < 1) {
-    return "Enter a row limit of at least 1 row.";
+    return t("Enter a row limit of at least 1 row.");
   }
   return null;
 }

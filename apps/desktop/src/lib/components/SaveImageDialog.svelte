@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { untrack } from "svelte";
   import {
     EXPORT_FORMATS,
@@ -54,9 +55,9 @@
     tabindex="-1"
     onkeydown={onKey}
   >
-    <h2 id="{uid}-title">Save image</h2>
+    <h2 id="{uid}-title">{t("Save image")}</h2>
     <div class="fields">
-      <label for="{uid}-width">Width</label>
+      <label for="{uid}-width">{t("Width")}</label>
       <input
         id="{uid}-width"
         type="number"
@@ -66,26 +67,28 @@
         bind:value={width}
         use:focusOnMount
       />
-      <label for="{uid}-height">Height</label>
+      <label for="{uid}-height">{t("Height")}</label>
       <input id="{uid}-height" type="number" min="320" max="7680" step="1" bind:value={height} />
-      <label for="{uid}-format">Format</label>
+      <label for="{uid}-format">{t("Format")}</label>
       <select id="{uid}-format" bind:value={format}>
         {#each EXPORT_FORMATS as f (f)}
           <option value={f}>{f.toUpperCase()}</option>
         {/each}
       </select>
-      <label class="white"><input type="checkbox" bind:checked={white} /> White background</label>
+      <label class="white"
+        ><input type="checkbox" bind:checked={white} /> {t("White background")}</label
+      >
     </div>
     {#if error}
       <p class="size-error" role="alert">{error}</p>
     {/if}
     <div class="actions">
-      <button type="button" onclick={onCancel}>Cancel</button>
+      <button type="button" onclick={onCancel}>{t("Cancel")}</button>
       <button
         type="button"
         class="primary"
         disabled={error !== null}
-        onclick={() => onSave({ width, height, format, white })}>Save</button
+        onclick={() => onSave({ width, height, format, white })}>{t("Save")}</button
       >
     </div>
   </div>

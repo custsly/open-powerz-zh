@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { translateMessage } from "../i18n/index.svelte";
   import type { Snippet } from "svelte";
   import type { MeterNotice } from "../meterNotices.svelte";
   import HintText from "./HintText.svelte";
@@ -20,7 +21,9 @@
 {#each notices as notice (notice)}
   <Notice tone={notice.tone} message={notice.message ?? null} onDismiss={() => onDismiss(notice)}>
     {#if notice.text}<p>
-        {#if notice.tone === "error"}<HintText hint={notice.text} />{:else}{notice.text}{/if}
+        {#if notice.tone === "error"}<HintText hint={notice.text} />{:else}{translateMessage(
+            notice.text,
+          )}{/if}
       </p>{/if}
     {#if notice.path !== null}
       {@render fileActions(notice.path)}

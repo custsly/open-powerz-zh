@@ -3,6 +3,7 @@
  * function: no DOM, no canvas.
  */
 
+import { t } from "./i18n/index.svelte";
 import {
   CHART_AXES,
   CHART_SERIES,
@@ -176,7 +177,7 @@ export function chartSvg(input: ChartSvgInput): string {
     const ty = (plot.y0 + plot.y1) / 2;
     parts.push(
       `<line x1="${num(edge)}" y1="${num(plot.y0)}" x2="${num(edge)}" y2="${num(plot.y1)}" stroke="${fg}" stroke-width="1"/>`,
-      `<text x="${num(tx)}" y="${num(ty)}" transform="rotate(-90 ${num(tx)} ${num(ty)})" text-anchor="middle" ${FONT} font-size="12" fill="${fg}">${escapeXml(a.title)}</text>`,
+      `<text x="${num(tx)}" y="${num(ty)}" transform="rotate(-90 ${num(tx)} ${num(ty)})" text-anchor="middle" ${FONT} font-size="12" fill="${fg}">${escapeXml(t(a.title))}</text>`,
     );
   }
   parts.push(

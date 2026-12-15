@@ -5,6 +5,7 @@
  * Back to 5 V, and the cleanup when the view is left.
  */
 
+import { t } from "./i18n/index.svelte";
 import type {
   BackendEvent,
   CableRead,
@@ -207,10 +208,9 @@ export interface CableCard {
 /** The confirmation dialog's text for a request of `voltageMv`. */
 export function confirmationText(voltageMv: number): string {
   const volts = `${Number((voltageMv / 1000).toFixed(2))} V`;
-  return (
-    `The charger will raise VBUS to ${volts}. ` +
-    "Confirm that nothing unsafe is connected to the output: only the meter, " +
-    `or a device rated for ${volts}.`
+  return t(
+    "The charger will raise VBUS to {0}. Confirm that nothing unsafe is connected to the output: only the meter, or a device rated for {0}.",
+    volts,
   );
 }
 
@@ -249,7 +249,13 @@ export function detectionChecks(d: Detection): DetectionCheck[] {
     const first = clashes[0];
     if (first === undefined) return { label, text: SUPPORT_TEXT[says] ?? says };
     const names = named ? ` (${clashes.map((e) => e.name).join(", ")})` : "";
-    const text = `${check}: ${SUPPORT_TEXT[says].toLowerCase()} · list: ${SUPPORT_TEXT[first.support].toLowerCase()}${names}`;
+    const text = t(
+      "{0}: {1} · list: {2}{3}",
+      check,
+      t(SUPPORT_TEXT[says].toLowerCase()),
+      t(SUPPORT_TEXT[first.support].toLowerCase()),
+      names,
+    );
     return { label, text };
   });
 }

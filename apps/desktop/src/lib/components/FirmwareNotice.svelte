@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   /**
    * The connected meter's firmware warnings (FR V9SK52, AC .4). Not one of the event
    * notices: it describes the meter, so it shows for as long as that meter is connected
@@ -17,8 +18,8 @@
   {#if warnings.length > 0}
     <div class="firmware-notice">
       <div class="text">
-        <p class="message">Firmware warning</p>
-        {#each warnings as text, i (i)}<p>{text}</p>{/each}
+        <p class="message">{t("Firmware warning")}</p>
+        {#each warnings as text, i (i)}<p>{translateMessage(text)}</p>{/each}
       </div>
     </div>
   {/if}

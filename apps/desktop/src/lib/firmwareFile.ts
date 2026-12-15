@@ -1,8 +1,9 @@
 /**
  * View model for an inspected firmware file (FR V9SK53, AC .3): the metadata rows and
- * the English release notes the desktop app shows.
+ * the release notes the desktop app shows.
  */
 
+import { t, isChinese } from "./i18n/index.svelte";
 import type { FirmwareFileInfo } from "./backend";
 import { formatCount } from "./format";
 
@@ -15,12 +16,12 @@ export interface FirmwareFileRow {
 const DASH = "—";
 
 function text(value: string): string {
-  const t = value.trim();
-  return t === "" ? DASH : t;
+  const trimmed = value.trim();
+  return trimmed === "" ? DASH : trimmed;
 }
 
 function bytes(n: number): string {
-  return `${formatCount(n)} bytes`;
+  return t("{0} bytes", formatCount(n));
 }
 
 /** The "Sent to the meter" row when the file stores bytes past its declared image
@@ -32,7 +33,11 @@ function sentRows(info: FirmwareFileInfo): FirmwareFileRow[] {
   return [
     {
       label: "Sent to the meter",
-      value: `${bytes(info.stored_size)} (${formatCount(extra)} more than the image; the update sends all the file stores)`,
+      value: t(
+        "{0} ({1} more than the image; the update sends all the file stores)",
+        bytes(info.stored_size),
+        formatCount(extra),
+      ),
     },
   ];
 }
@@ -53,9 +58,11 @@ export function firmwareFileRows(info: FirmwareFileInfo): FirmwareFileRow[] {
   ];
 }
 
-/** The English release notes as trimmed, non-empty lines. */
+/** Prefer the file’s own Chinese notes in Chinese mode, falling back to English. */
 export function firmwareNotes(info: FirmwareFileInfo): string[] {
-  return info.release_notes_en
+  const zh = info.release_notes_zh?.trim();
+  const releaseNotes = isChinese() && zh ? zh : info.release_notes_en;
+  return releaseNotes
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== "");

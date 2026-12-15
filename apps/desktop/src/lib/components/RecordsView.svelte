@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   import { features } from "../backend";
   import DesktopOnly from "./DesktopOnly.svelte";
   import InfoButton from "./InfoButton.svelte";
@@ -56,82 +57,82 @@
 
 {#if panel.opened && stats}
   {@const rec = panel.opened}
-  <section class="record" aria-label="Offline record">
+  <section class="record" aria-label={t("Offline record")}>
     <div class="head">
       <h2>{rec.name}</h2>
-      <button type="button" onclick={() => panel.close()}>Back to records</button>
+      <button type="button" onclick={() => panel.close()}>{t("Back to records")}</button>
     </div>
     <dl class="totals">
       <div>
-        <dt>Duration</dt>
+        <dt>{t("Duration")}</dt>
         <dd>{formatRecordDuration(stats.duration_s)}</dd>
       </div>
       <div>
-        <dt>Samples</dt>
+        <dt>{t("Samples")}</dt>
         <dd>{stats.samples}</dd>
       </div>
       <div>
-        <dt>Interval</dt>
+        <dt>{t("Interval")}</dt>
         <dd>{rec.interval_s} s</dd>
       </div>
       <div>
-        <dt>Charge</dt>
+        <dt>{t("Charge")}</dt>
         <dd>{fmt(stats.charge_ah, 6)} Ah</dd>
       </div>
       <div>
-        <dt>Energy</dt>
+        <dt>{t("Energy")}</dt>
         <dd>{fmt(stats.energy_wh, 6)} Wh</dd>
       </div>
     </dl>
     <table class="stats">
       <thead>
         <tr
-          ><th scope="col">Channel</th><th scope="col">Min</th><th scope="col">Max</th><th
-            scope="col">Avg</th
-          ></tr
+          ><th scope="col">{t("Channel")}</th><th scope="col">{t("Min")}</th><th scope="col"
+            >{t("Max")}</th
+          ><th scope="col">{t("Avg")}</th></tr
         >
       </thead>
       <tbody>
         {#each [["VBUS (V)", triple(stats.vbus, 3)], ["IBUS (A)", triple(stats.ibus, 4)], ["Power (W)", triple(stats.power, 3)]] as const as [label, [min, max, avg]] (label)}
-          <tr><th scope="row">{label}</th><td>{min}</td><td>{max}</td><td>{avg}</td></tr>
+          <tr><th scope="row">{t(label)}</th><td>{min}</td><td>{max}</td><td>{avg}</td></tr>
         {/each}
       </tbody>
     </table>
     <RecordChart record={rec} {theme} />
   </section>
 {:else}
-  <section class="records" aria-label="Offline records">
+  <section class="records" aria-label={t("Offline records")}>
     <div class="head">
       <div class="titled">
-        <h2>Offline records</h2>
+        <h2>{t("Offline records")}</h2>
         <InfoButton key="section.records" />
       </div>
       <div class="actions">
         {#if panel.progress}
           <span class="progress" role="status">
-            Downloading {panel.progress.done + 1} of {panel.progress.total}…
+            {t("Downloading {0} of {1}…", panel.progress.done + 1, panel.progress.total)}
           </span>
         {:else if panel.lastAll !== null}
           <span class="progress" role="status">
-            Downloaded {panel.lastAll} of {panel.lastAll}
+            {t("Downloaded {0} of {1}", panel.lastAll, panel.lastAll)}
           </span>
         {/if}
-        <DesktopOnly available={features.recordsList} label="Refresh">
+        <DesktopOnly available={features.recordsList} label={t("Refresh")}>
           <button type="button" onclick={() => void panel.refresh()} disabled={!connected || busy}>
-            Refresh
+            {t("Refresh")}
           </button>
         </DesktopOnly>
         {#if connected && anyDownloadable}
-          <DesktopOnly available={features.recordDownload} label="Download all">
+          <DesktopOnly available={features.recordDownload} label={t("Download all")}>
             <button type="button" onclick={() => void panel.downloadAll()} disabled={busy}>
-              Download all
+              {t("Download all")}
             </button>
           </DesktopOnly>
         {/if}
         {#if connected && rows.length > 0}
-          <DesktopOnly available={features.recordDelete} label="Delete all">
+          <DesktopOnly available={features.recordDelete} label={t("Delete all")}>
             <button type="button" onclick={() => (confirming = "all")} disabled={busy}>
-              Delete all
+              {t("Delete all")}
             </button>
           </DesktopOnly>
         {/if}
@@ -139,22 +140,31 @@
     </div>
     {#if panel.error}
       <p class="error" role="alert">
-        {panel.error.message}
+        {translateMessage(panel.error.message)}
         <HintText hint={panel.error.hint} />
       </p>
     {/if}
     {#if panel.deleting !== null}
-      <p class="progress" role="status">Backing up and deleting…</p>
+      <p class="progress" role="status">{t("Backing up and deleting…")}</p>
     {:else if panel.lastDelete}
       <p class="progress" role="status">
-        Deleted. Backup: <span class="path">{panel.lastDelete.backup_dir}</span>
+        {t("Deleted. Backup:")}
+        <span class="path"
+          >{panel.lastDelete.backup_dir === "your browser's downloads"
+            ? t(panel.lastDelete.backup_dir)
+            : panel.lastDelete.backup_dir}</span
+        >
       </p>
     {/if}
     {#if !connected}
-      <p class="hint">Connect a meter to list its offline records.</p>
+      <p class="hint">{t("Connect a meter to list its offline records.")}</p>
     {:else if rows.length === 0}
       <p class="hint">
-        {panel.loading ? "Reading the record list…" : panel.error ? "" : "No records on the meter."}
+        {panel.loading
+          ? t("Reading the record list…")
+          : panel.error
+            ? ""
+            : t("No records on the meter.")}
       </p>
     {:else}
       <div class="table-wrap">
@@ -162,14 +172,14 @@
           <thead>
             <tr>
               <th scope="col">#</th>
-              <th scope="col">Name</th>
-              <th scope="col">Interval</th>
-              <th scope="col">Points</th>
-              <th scope="col">Duration</th>
-              <th scope="col">Charge</th>
-              <th scope="col">Energy</th>
-              <th scope="col">Offset</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col">{t("Name")}</th>
+              <th scope="col">{t("Interval")}</th>
+              <th scope="col">{t("Points")}</th>
+              <th scope="col">{t("Duration")}</th>
+              <th scope="col">{t("Charge")}</th>
+              <th scope="col">{t("Energy")}</th>
+              <th scope="col">{t("Offset")}</th>
+              <th scope="col"><span class="sr-only">{t("Actions")}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -185,19 +195,19 @@
                 <td class="offset">{row.offset}</td>
                 <td class="row-actions">
                   {#if !row.downloadable}
-                    <span class="muted">empty</span>
+                    <span class="muted">{t("empty")}</span>
                   {:else}
                     {#if panel.isDownloaded(row.index)}
-                      <span class="done">Downloaded</span>
+                      <span class="done">{t("Downloaded")}</span>
                     {:else if panel.downloading === row.index}
-                      <span class="muted">Downloading…</span>
+                      <span class="muted">{t("Downloading…")}</span>
                     {:else}
-                      <DesktopOnly available={features.recordDownload} label="Download">
+                      <DesktopOnly available={features.recordDownload} label={t("Download")}>
                         <button
                           type="button"
                           onclick={() => void panel.download(row.index)}
                           disabled={busy}
-                          aria-label="Download {row.name}">Download</button
+                          aria-label={t("Download {0}", row.name)}>{t("Download")}</button
                         >
                       </DesktopOnly>
                     {/if}
@@ -205,14 +215,14 @@
                       type="button"
                       onclick={() => void panel.open(row.index)}
                       disabled={busy && !panel.isDownloaded(row.index)}
-                      aria-label="Open {row.name}">Open</button
+                      aria-label={t("Open {0}", row.name)}>{t("Open")}</button
                     >
                   {/if}
-                  <DesktopOnly available={features.recordDelete} label="Delete">
+                  <DesktopOnly available={features.recordDelete} label={t("Delete")}>
                     <button
                       type="button"
                       onclick={() => (confirming = { index: row.index, name: row.name })}
-                      disabled={busy}>Delete</button
+                      disabled={busy}>{t("Delete")}</button
                     >
                   </DesktopOnly>
                 </td>

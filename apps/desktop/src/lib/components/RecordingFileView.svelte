@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import Term from "./Term.svelte";
   import { untrack } from "svelte";
   import uPlot from "uplot";
@@ -240,7 +241,7 @@
   let askedWidth = 0;
 
   const rangeText = $derived(
-    shown === null ? "Drag across the chart to zoom in." : rangeSpanText(shown),
+    shown === null ? t("Drag across the chart to zoom in.") : rangeSpanText(shown),
   );
 
   /** The scope in effect: the whole file unless Shown range is chosen and zoomed. */
@@ -538,30 +539,35 @@
   });
 </script>
 
-<section class="recording-file" aria-label="Recording file">
+<section class="recording-file" aria-label={t("Recording file")}>
   <header class="head">
     <div class="title">
       <h2>{summary.name}</h2>
-      <p class="mark">Opened from a file, read-only. Nothing here reaches a meter.</p>
+      <p class="mark">{t("Opened from a file, read-only. Nothing here reaches a meter.")}</p>
     </div>
-    <button type="button" onclick={onClose}>Close file</button>
+    <button type="button" onclick={onClose}>{t("Close file")}</button>
   </header>
 
   <p class="counts">
-    {rowsText(summary.rows)}{#if summary.skipped > 0}, {summary.skipped.toLocaleString("en-US")}
-      damaged {summary.skipped === 1 ? "row" : "rows"} skipped{/if}{#if summary.left_out > 0}, {summary.left_out.toLocaleString(
-        "en-US",
-      )} more left out past what the view holds{/if}
+    {rowsText(summary.rows)}{#if summary.skipped > 0}{t(
+        summary.skipped === 1 ? ", {0} damaged row skipped" : ", {0} damaged rows skipped",
+        summary.skipped.toLocaleString("en-US"),
+      )}{/if}{#if summary.left_out > 0}{t(
+        ", {0} more left out past what the view holds",
+        summary.left_out.toLocaleString("en-US"),
+      )}{/if}
   </p>
 
   <div class="controls">
     <SeriesLegend {theme} {visibility} onToggle={toggle} />
     <div class="zoom">
       <button type="button" aria-expanded={optionsOpen} onclick={() => (optionsOpen = !optionsOpen)}
-        >Chart options</button
+        >{t("Chart options")}</button
       >
       <span class="range" role="status">{rangeText}</span>
-      <button type="button" disabled={shown === null} onclick={showWholeFile}>Whole file</button>
+      <button type="button" disabled={shown === null} onclick={showWholeFile}
+        >{t("Whole file")}</button
+      >
     </div>
   </div>
 
@@ -581,7 +587,7 @@
   {#if edOn}
     <p class="ed-note">
       <span class="ed-swatch" style:border-color={edColor(theme)}></span>
-      <Term key="term.ed">E.D.</Term>{ED_DEFINITION.slice("E.D.".length)}
+      <Term key="term.ed">E.D.</Term>{t(ED_DEFINITION).slice("E.D.".length)}
     </p>
   {/if}
   {#if rulerOn && ruler.ruler !== null}
@@ -590,7 +596,7 @@
 
   <!-- The ruler's cursors ride over the chart, outside its image role. -->
   <div class="chart-area">
-    <div class="chart" bind:this={el} aria-label="Recording chart" role="img"></div>
+    <div class="chart" bind:this={el} aria-label={t("Recording chart")} role="img"></div>
     {#if rulerOn}
       <ChartRuler bind:this={rulerLayer} {ruler} plot={() => plot} bounds={() => fileExtent} />
     {/if}
@@ -624,21 +630,21 @@
   />
 
   <div class="stats-head">
-    <div class="scope-toggle" role="group" aria-label="Stats scope">
-      <span class="scope-label">Stats</span>
+    <div class="scope-toggle" role="group" aria-label={t("Stats scope")}>
+      <span class="scope-label">{t("Stats")}</span>
       <div class="segmented">
         <button
           type="button"
           aria-pressed={scope === "file"}
           class:selected={scope === "file"}
-          onclick={() => (statsScope = "file")}>File</button
+          onclick={() => (statsScope = "file")}>{t("File")}</button
         >
         <button
           type="button"
           aria-pressed={scope === "range"}
           class:selected={scope === "range"}
           disabled={shown === null}
-          onclick={() => (statsScope = "range")}>Shown range</button
+          onclick={() => (statsScope = "range")}>{t("Shown range")}</button
         >
       </div>
     </div>
@@ -646,15 +652,15 @@
   </div>
   <dl class="totals">
     <div>
-      <dt>Elapsed</dt>
+      <dt>{t("Elapsed")}</dt>
       <dd>{view.elapsed}</dd>
     </div>
     <div>
-      <dt>Charge</dt>
+      <dt>{t("Charge")}</dt>
       <dd>{view.charge}</dd>
     </div>
     <div>
-      <dt>Energy</dt>
+      <dt>{t("Energy")}</dt>
       <dd>{view.energy}</dd>
     </div>
   </dl>
@@ -662,16 +668,16 @@
   <table>
     <thead>
       <tr>
-        <th scope="col"><span class="visually-hidden">Quantity</span></th>
-        <th scope="col">Min</th>
-        <th scope="col">Max</th>
-        <th scope="col">Avg</th>
+        <th scope="col"><span class="visually-hidden">{t("Quantity")}</span></th>
+        <th scope="col">{t("Min")}</th>
+        <th scope="col">{t("Max")}</th>
+        <th scope="col">{t("Avg")}</th>
       </tr>
     </thead>
     <tbody>
       {#each rows as row (row.name)}
         <tr>
-          <th scope="row">{row.name}</th>
+          <th scope="row">{t(row.name)}</th>
           <td>{row.values.min}</td>
           <td>{row.values.max}</td>
           <td>{row.values.avg}</td>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import type { RulerReadoutItem } from "../ruler";
   import Term from "./Term.svelte";
 
@@ -19,7 +20,7 @@
 </script>
 
 <div class="ruler-bar">
-  <div role="group" aria-label="Ruler readout">
+  <div role="group" aria-label={t("Ruler readout")}>
     <dl class="ruler-readout">
       {#each items as item (item.name)}
         <div>
@@ -32,10 +33,10 @@
       {/each}
     </dl>
   </div>
-  <button type="button" title="Puts T1 and T2 back in the range on screen" onclick={onReset}
-    >Reset ruler</button
+  <button type="button" title={t("Puts T1 and T2 back in the range on screen")} onclick={onReset}
+    >{t("Reset ruler")}</button
   >
-  <p class="visually-hidden" role="status" aria-live="polite" aria-label="Ruler announcement">
+  <p class="visually-hidden" role="status" aria-live="polite" aria-label={t("Ruler announcement")}>
     {announcement}
   </p>
 </div>

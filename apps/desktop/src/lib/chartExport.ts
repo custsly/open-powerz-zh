@@ -3,6 +3,7 @@
  * file name, plus the title band and ink both image renderers share.
  */
 
+import { t } from "./i18n/index.svelte";
 import {
   CHART_AXES,
   CHART_SERIES,
@@ -36,7 +37,11 @@ function sizeOk(px: number): boolean {
 /** A sentence naming both limits for a size outside them, `null` for a good size. */
 export function exportSizeError(width: number, height: number): string | null {
   if (sizeOk(width) && sizeOk(height)) return null;
-  return `Width and height must be whole numbers from ${EXPORT_MIN_PX} to ${EXPORT_MAX_PX} px.`;
+  return t(
+    "Width and height must be whole numbers from {0} to {1} px.",
+    EXPORT_MIN_PX,
+    EXPORT_MAX_PX,
+  );
 }
 
 const two = (n: number): string => String(n).padStart(2, "0");
@@ -112,7 +117,7 @@ export function exportLayout(input: {
     bottom: EXPORT_LEGEND_PX,
     legend: shown.map(({ def, look }, k) => {
       const x0 = start + k * slot;
-      return { look, label: `${def.label} (${def.unit})`, x0, x1: x0 + 18, y, textX: x0 + 24 };
+      return { look, label: `${t(def.label)} (${def.unit})`, x0, x1: x0 + 18, y, textX: x0 + 24 };
     }),
   };
 }

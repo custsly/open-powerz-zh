@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.svelte";
 import type { HistorySeries, SeriesBuckets } from "./backend";
 import { LIVE_WINDOWS, type LiveWindowId } from "./chartData";
 import { formatSessionTime } from "./chartSeries";
@@ -273,10 +274,10 @@ export function rangeAnnouncement(
     const decimals = rangeDecimals(view.t1Ms - view.t0Ms);
     const from = formatSessionTime(view.t0Ms - originMs, decimals);
     const to = formatSessionTime(view.t1Ms - originMs, decimals);
-    return `${paused ? "Paused" : "History"}: ${from} to ${to}`;
+    return t(paused ? "Paused: {0} to {1}" : "History: {0} to {1}", from, to);
   }
   const label = LIVE_WINDOWS.find((w) => w.id === view.window)?.label ?? view.window;
-  return `Live: ${label}`;
+  return t("Live: {0}", t(label));
 }
 
 /** The keys the focused chart handles itself. */

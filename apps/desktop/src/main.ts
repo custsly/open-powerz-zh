@@ -1,5 +1,7 @@
 // First: a C/POSIX locale must be fixed before uPlot reads navigator.language.
 import "./lib/localeGuard";
+import { initLanguage } from "./lib/i18n/index.svelte";
+import cancelTooLate from "./lib/cancel-too-late.txt?raw";
 import { mount, tick, unmount } from "svelte";
 import App from "./App.svelte";
 import { attach } from "./lib/backend";
@@ -12,6 +14,9 @@ import {
   resolveTheme,
   systemPrefersDark,
 } from "./lib/theme";
+
+const disposeLanguage = initLanguage(cancelTooLate);
+if (import.meta.hot) import.meta.hot.dispose(disposeLanguage);
 
 // Paint the persisted theme before the first render to avoid a flash.
 applyTheme(

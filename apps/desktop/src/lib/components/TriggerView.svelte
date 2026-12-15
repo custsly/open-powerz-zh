@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tc, translateMessage } from "../i18n/index.svelte";
   import { features } from "../backend";
   import DesktopOnly from "./DesktopOnly.svelte";
   import InfoButton from "./InfoButton.svelte";
@@ -50,7 +51,15 @@
   /** No session, and none on its way. */
   const noSession = $derived(!panel.sessionOpen && !panel.detecting);
 
-  const reason = $derived(connected ? null : "Connect a meter to detect the charger's protocols.");
+  const reason = $derived(
+    connected ? null : t("Connect a meter to detect the charger's protocols."),
+  );
+
+  /** The firmware reports likely charge modes from D+/D−, separately from protocol detection. */
+  function detectionHint(hint: string): string {
+    const match = /^hint: (.+) (\(D\+ .+\))$/.exec(hint);
+    return match?.[1] && match[2] ? t("hint: {0} {1}", t(match[1]), match[2]) : hint;
+  }
 
   /** `9 V` or `3.3 V`, from millivolts. */
   function volts(mv: number): string {
@@ -133,11 +142,11 @@
   /** Why Read cable is off, shown in the Cable card and as the button's description. */
   const cableReason = $derived<string | typeof NEEDS_PD | null>(
     noSession
-      ? "Press Detect to read the cable."
+      ? t("Press Detect to read the cable.")
       : panel.detecting
-        ? "Detect is running; read the cable once it ends."
+        ? t("Detect is running; read the cable once it ends.")
         : panel.chargerGone
-          ? "No charger to ask: press Detect to read the cable."
+          ? t("No charger to ask: press Detect to read the cable.")
           : !panel.pdEntered
             ? NEEDS_PD
             : null,
@@ -222,13 +231,13 @@
 
 {#snippet cableFact(id: string, label: string | Snippet, value: string)}
   <dt id="trigger-cable-{id}">
-    {#if typeof label === "string"}{label}{:else}{@render label()}{/if}
+    {#if typeof label === "string"}{t(label)}{:else}{@render label()}{/if}
   </dt>
   <dd aria-labelledby="trigger-cable-{id}">{value}</dd>
 {/snippet}
 
 <div class="trigger">
-  <div class="toolbar" role="toolbar" aria-label="Trigger">
+  <div class="toolbar" role="toolbar" aria-label={t("Trigger")}>
     <InfoButton key="section.trigger" />
     <DesktopOnly available={features.trigger} label="Detect">
       <button
@@ -236,57 +245,61 @@
         class="primary"
         disabled={!connected || panel.detecting}
         aria-describedby={reason ? "trigger-reason" : undefined}
-        onclick={() => void panel.detect()}>Detect</button
+        onclick={() => void panel.detect()}>{t("Detect")}</button
       >
     </DesktopOnly>
     {#if panel.showBackTo5v}
       <button type="button" disabled={panel.detecting} onclick={() => void panel.backTo5v()}
-        >Back to 5 V</button
+        >{t("Back to 5 V")}</button
       >
     {/if}
     {#if reason}
       <p id="trigger-reason" class="reason">{reason}</p>
     {:else if panel.detecting}
-      <p class="reason" aria-live="polite">Detecting…</p>
+      <p class="reason" aria-live="polite">{t("Detecting…")}</p>
     {/if}
     <!-- Always there, with its room kept: live regions announce a change, and nothing moves. -->
-    <p class="reason requesting" aria-live="polite">{panel.requesting ? "Requesting…" : ""}</p>
+    <p class="reason requesting" aria-live="polite">{panel.requesting ? t("Requesting…") : ""}</p>
   </div>
 
   <p class="reason">
-    Keep the meter's output empty: detection lets the meter probe protocols, which can briefly raise
-    <Term key="term.vbus">VBUS</Term> above 5 V on some chargers.
+    {t(
+      "Keep the meter's output empty: detection lets the meter probe protocols, which can briefly raise",
+    )}
+    <Term key="term.vbus">VBUS</Term>
+    {t("above 5 V on some chargers.")}
   </p>
 
   {#if noSession}
-    <p class="reason">Press Detect to see what the charger offers.</p>
+    <p class="reason">{t("Press Detect to see what the charger offers.")}</p>
   {/if}
   {#if panel.chargerGone}
-    <p class="armed" role="status">The charger went away. Press Detect.</p>
+    <p class="armed" role="status">{t("The charger went away. Press Detect.")}</p>
   {/if}
   {#if panel.armed}
     <p class="armed" role="status">
-      Not asking up to 20 V
-      <button type="button" onclick={() => void panel.clearArmed()}>Clear</button>
+      {t("Not asking up to 20 V")}
+      <button type="button" onclick={() => void panel.clearArmed()}>{tc("trigger", "Clear")}</button
+      >
     </p>
   {/if}
 
   {#if panel.error}
     <p class="error" role="alert">
-      {panel.error.message}
+      {translateMessage(panel.error.message)}
       <HintText hint={panel.error.hint} />
     </p>
   {/if}
 
   <section class="card" aria-labelledby="trigger-detection-title">
-    <h2 id="trigger-detection-title">Detection</h2>
+    <h2 id="trigger-detection-title">{t("Detection")}</h2>
     {#if panel.detection}
       <dl class="facts">
         {#each detectionChecks(panel.detection) as check (check.label)}
           <dt>
             {#if check.label === "BC1.2"}<Term key="term.bc12">BC1.2</Term>{:else}{check.label}{/if}
           </dt>
-          <dd>{check.text}</dd>
+          <dd>{t(check.text)}</dd>
         {/each}
       </dl>
       {#if panel.detection.entries.length > 0}
@@ -294,20 +307,20 @@
           {#each panel.detection.entries as entry, i (i)}
             <li>
               <span class="name">{entry.name}</span>
-              {SUPPORT_TEXT[entry.support] ?? entry.support}
+              {t(SUPPORT_TEXT[entry.support] ?? entry.support)}
               {#if entry.vbus_mv !== null}<span class="muted">{volts(entry.vbus_mv)}</span>{/if}
             </li>
           {/each}
         </ul>
       {/if}
       {#if !panel.detection.complete}
-        <p class="muted">The automatic list ended early (stalled or cut off).</p>
+        <p class="muted">{t("The automatic list ended early (stalled or cut off).")}</p>
       {/if}
       {#if panel.detection.hint}
-        <p class="muted" data-glossary-plain>{panel.detection.hint}</p>
+        <p class="muted" data-glossary-plain>{detectionHint(panel.detection.hint)}</p>
       {/if}
     {:else}
-      <p class="muted">Not detected yet.</p>
+      <p class="muted">{t("Not detected yet.")}</p>
     {/if}
   </section>
 
@@ -325,9 +338,9 @@
             >{:else if s.protocol === "pd"}<Term key="term.pd">{s.title}</Term>{:else}{s.title}{/if}
         </h2>
         {#if s.state === "pending"}
-          <p class="muted">Not listed yet.</p>
+          <p class="muted">{t("Not listed yet.")}</p>
         {:else if s.state === "not-supported"}
-          <p class="muted">Not supported by this charger.</p>
+          <p class="muted">{t("Not supported by this charger.")}</p>
         {:else if s.section}
           {#if s.section.offers.length > 0}
             <div class="offers">
@@ -361,7 +374,7 @@
                 text: volts(mv),
                 onvalue: (v) => (rangeMv[o.position] = v),
                 request: {
-                  label: `Request ${rangeName(o)} ${volts(mv)}`,
+                  label: t("Request {0} {1}", rangeName(o), volts(mv)),
                   onclick: () =>
                     void panel.ask({
                       protocol: "pd",
@@ -374,19 +387,19 @@
             </div>
           {/each}
           {#if s.section.settings}
-            <h3><Term key="term.pd">PD</Term> emulation</h3>
+            <h3><Term key="term.pd">PD</Term> {t("emulation")}</h3>
             <dl class="facts">
-              <dt>Type</dt>
-              <dd>{s.section.settings.pd_type}</dd>
+              <dt>{t("Type")}</dt>
+              <dd>{t(s.section.settings.pd_type)}</dd>
               <dt><Term key="term.emarker">E-marker</Term></dt>
-              <dd>{s.section.settings.emarker}</dd>
-              <dt>Sink</dt>
-              <dd>{s.section.settings.sink}</dd>
+              <dd>{t(s.section.settings.emarker)}</dd>
+              <dt>{t("Sink")}</dt>
+              <dd>{t(s.section.settings.sink)}</dd>
             </dl>
           {/if}
           {#if isFixedVoltProtocol(s.protocol)}
             {@const p = s.protocol}
-            <div class="offers" role="group" aria-label="{s.title} voltages">
+            <div class="offers" role="group" aria-label={t("{0} voltages", s.title)}>
               {#each LEGACY_FIXED_VOLTS[p] as v (v)}
                 <button
                   type="button"
@@ -410,7 +423,7 @@
                 text: volts(qc3Mv),
                 onvalue: (v) => (qc3Mv = v),
                 request: {
-                  label: `Request QC 3.0 ${volts(qc3Mv)}`,
+                  label: t("Request {0} {1}", "QC 3.0", volts(qc3Mv)),
                   onclick: () => void panel.ask({ protocol: "qc3", voltage_mv: qc3Mv }),
                 },
               })}
@@ -426,7 +439,12 @@
               <div class="range">
                 {@render slider({
                   id: `${id}-v`,
-                  label: `${name} voltage, ${volts(l.min_voltage_mv)}–${volts(l.max_voltage_mv)}`,
+                  label: t(
+                    "{0} voltage, {1}–{2}",
+                    name,
+                    volts(l.min_voltage_mv),
+                    volts(l.max_voltage_mv),
+                  ),
                   min: l.min_voltage_mv,
                   max: l.max_voltage_mv,
                   step: 10,
@@ -436,11 +454,15 @@
                 })}
                 {@render slider({
                   id: `${id}-c`,
-                  label: `${name} current, ${amps(l.min_current_ma)}–${amps(l.max_current_ma)}${
+                  label: t(
+                    "{0} current, {1}–{2}{3}",
+                    name,
+                    amps(l.min_current_ma) ?? "—",
+                    amps(l.max_current_ma) ?? "—",
                     l.max_power_mw === null
                       ? ""
-                      : `, up to ${Number((l.max_power_mw / 1000).toFixed(1))} W`
-                  }`,
+                      : t(", up to {0} W", Number((l.max_power_mw / 1000).toFixed(1))),
+                  ),
                   min: l.min_current_ma,
                   max: l.max_current_ma,
                   step: 10,
@@ -455,31 +477,38 @@
                   disabled={requestsOff || (p === "ufcs" && l.index === null)}
                   aria-disabled={panel.requesting}
                   title={p === "ufcs" && l.index === null
-                    ? "This UFCS capability has no number, so it cannot be requested."
+                    ? t("This UFCS capability has no number, so it cannot be requested.")
                     : undefined}
                   onclick={() =>
                     void panel.ask(limitsRequest(p, l, value.voltage_mv, value.current_ma))}
-                  >Request {name}
-                  {volts(value.voltage_mv)}
-                  {amps(value.current_ma)}</button
+                  >{t(
+                    "Request {0} {1} {2}",
+                    name,
+                    volts(value.voltage_mv),
+                    amps(value.current_ma) ?? "—",
+                  )}</button
                 >
               </div>
             {/each}
           {/if}
-          <p class="muted">Supported.</p>
+          <p class="muted">{t("Supported.")}</p>
         {/if}
       </section>
     {/each}
   </div>
 
   <section class="card" aria-labelledby="trigger-result-title">
-    <h2 id="trigger-result-title">Request result</h2>
+    <h2 id="trigger-result-title">{t("Request result")}</h2>
     {#if panel.reply}
       <dl class="facts">
-        <dt>Command</dt>
-        <dd><code>{panel.reply.command}</code></dd>
+        <dt>{t("Command")}</dt>
+        <dd>
+          <code
+            >{panel.reply.command === "Back to 5 V" ? t("Back to 5 V") : panel.reply.command}</code
+          >
+        </dd>
         {#if panel.requestedMv !== null}
-          <dt>Requested</dt>
+          <dt>{t("Requested")}</dt>
           <dd>
             {volts(panel.requestedMv)}{#if panel.reply.requested_ma !== null}, {amps(
                 panel.reply.requested_ma,
@@ -487,7 +516,7 @@
           </dd>
         {/if}
         {#if panel.reply.delivered_mv !== null}
-          <dt>Delivered</dt>
+          <dt>{t("Delivered")}</dt>
           <dd>
             {volts(panel.reply.delivered_mv)}{#if panel.reply.delivered_ma !== null}, {amps(
                 panel.reply.delivered_ma,
@@ -495,32 +524,32 @@
           </dd>
         {/if}
         {#if panel.reply.reply !== null}
-          <dt>Reply</dt>
+          <dt>{t("Reply")}</dt>
           <dd>{panel.reply.reply}</dd>
         {/if}
       </dl>
     {:else if panel.requestFailure}
       <p class="error">
-        Request failed: {panel.requestFailure.message}
+        {t("Request failed: {0}", translateMessage(panel.requestFailure.message))}
         <HintText hint={panel.requestFailure.hint} />
       </p>
     {:else}
-      <p class="muted">No request yet.</p>
+      <p class="muted">{t("No request yet.")}</p>
     {/if}
     <p class="live">
-      <span id="trigger-live-vbus-label">Live <Term key="term.vbus">VBUS</Term></span>
+      <span id="trigger-live-vbus-label">{t("Live")} <Term key="term.vbus">VBUS</Term></span>
       <output aria-labelledby="trigger-live-vbus-label"
         >{panel.vbusV === null ? "—" : `${panel.vbusV.toFixed(2)} V`}</output
       >
     </p>
     {#if panel.deviation}
-      <p class="warning" role="status">VBUS differs from the request by more than 5 %.</p>
+      <p class="warning" role="status">{t("VBUS differs from the request by more than 5 %.")}</p>
     {/if}
   </section>
 
   <section class="card" aria-labelledby="trigger-cable-title">
     <div class="titled">
-      <h2 id="trigger-cable-title">Cable</h2>
+      <h2 id="trigger-cable-title">{t("Cable")}</h2>
       <InfoButton key="section.cable" />
     </div>
     <div class="offers">
@@ -528,17 +557,18 @@
         type="button"
         disabled={requestsOff || panel.cableBusy || panel.chargerGone || !panel.pdEntered}
         aria-describedby={cableReason ? "trigger-cable-reason" : undefined}
-        onclick={() => void panel.readCable()}>Read cable</button
+        onclick={() => void panel.readCable()}>{t("Read cable")}</button
       >
     </div>
     {#if cableReason}
       <p id="trigger-cable-reason" class="muted">
-        {#if cableReason === NEEDS_PD}Reading the cable needs <Term key="term.pd">PD</Term> entered: press
-          a USB PD offer first.{:else}{cableReason}{/if}
+        {#if cableReason === NEEDS_PD}{t("Reading the cable needs")}
+          <Term key="term.pd">PD</Term>
+          {t("entered: press a USB PD offer first.")}{:else}{cableReason}{/if}
       </p>
     {/if}
     {#if panel.cableBusy}
-      <p class="muted" aria-live="polite">Reading the cable…</p>
+      <p class="muted" aria-live="polite">{t("Reading the cable…")}</p>
     {/if}
     {#if panel.cable}
       {@const c = panel.cable.cable}
@@ -556,25 +586,24 @@
           c.max_voltage_v === null ? "—" : `${c.max_voltage_v} V`,
         )}
         {@render cableFact("speed", "USB speed", c.speed ?? "—")}
-        {@render cableFact("type", "Type", c.active ? "Active" : "Passive")}
-        {@render cableFact("epr", eprLabel, c.epr_capable ? "Yes" : "No")}
+        {@render cableFact("type", "Type", c.active ? t("Active") : t("Passive"))}
+        {@render cableFact("epr", eprLabel, c.epr_capable ? t("Yes") : t("No"))}
       </dl>
       {#if panel.cable.source === "capture"}
-        <p class="muted">Seen in the capture.</p>
+        <p class="muted">{t("Seen in the capture.")}</p>
       {/if}
     {:else if panel.cableError}
       <p class="error">
-        {panel.cableError.message}
+        {translateMessage(panel.cableError.message)}
         <HintText hint={panel.cableError.hint} />
       </p>
     {:else if panel.cableNoAnswer}
       <!-- prettier-ignore -->
       <p>
-        No answer. The cable may have no <Term key="term.emarker">e-marker</Term>. A cable answers only the port that powers it
-        (<Term key="term.vconn">VCONN</Term>). In this wiring the meter may not be the VCONN source.
+        {t("No answer. The cable may have no")} <Term key="term.emarker">e-marker</Term>{t(". A cable answers only the port that powers it (")}<Term key="term.vconn">VCONN</Term>{t("). In this wiring the meter may not be the VCONN source.")}
       </p>
     {:else}
-      <p class="muted">Not read yet.</p>
+      <p class="muted">{t("Not read yet.")}</p>
     {/if}
   </section>
 

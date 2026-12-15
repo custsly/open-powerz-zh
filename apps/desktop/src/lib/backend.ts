@@ -64,6 +64,15 @@ export function backendAvailable(): boolean {
   return mock !== null || web !== null || isTauri();
 }
 
+/** Synchronise native menu and file-filter captions. No USB command or session restart. */
+export function setNativeLanguage(chinese: boolean): void {
+  if (!mock && !web && isTauri()) {
+    void invoke("set_native_language", { chinese }).catch((error: unknown) =>
+      console.warn("Native interface language could not be updated", error),
+    );
+  }
+}
+
 /** One measurement. */
 export interface Sample {
   t_ms: number;
@@ -1052,6 +1061,7 @@ export interface FirmwareFileInfo {
   /** Payload length the file stores, bytes; may exceed `size` (display only). */
   stored_size: number;
   release_notes_en: string;
+  release_notes_zh?: string | null;
 }
 
 /** Reads the firmware container at `path` and resolves to its metadata; needs no meter.

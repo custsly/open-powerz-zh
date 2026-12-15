@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.svelte";
 import type uPlot from "uplot";
 import type { Gap, HistoryGap, Sample, SeriesBuckets } from "./backend";
 import { formatFixed } from "./format";
@@ -700,15 +701,15 @@ export function gapBands(gaps: GapList, minMs: number, maxMs: number): GapBand[]
 }
 
 /** Labels already written, per gap: the chart asks again on every redraw. */
-const GAP_LABELS = new WeakMap<GapSpan, string>();
+const GAP_LABELS = new WeakMap<GapSpan, { prefix: string; label: string }>();
 
 /** "No data · <length>" for `g`, written once. */
 function gapLabel(g: GapSpan): string {
-  let label = GAP_LABELS.get(g);
-  if (label === undefined) {
-    label = `No data · ${formatDuration(g.to_ms - g.from_ms)}`;
-    GAP_LABELS.set(g, label);
-  }
+  const prefix = t("No data");
+  const cached = GAP_LABELS.get(g);
+  if (cached?.prefix === prefix) return cached.label;
+  const label = `${prefix} · ${formatDuration(g.to_ms - g.from_ms)}`;
+  GAP_LABELS.set(g, { prefix, label });
   return label;
 }
 

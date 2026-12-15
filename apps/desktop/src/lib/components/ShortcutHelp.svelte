@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { SHORTCUTS } from "../shortcuts";
   import Panel from "./Panel.svelte";
   import Term from "./Term.svelte";
@@ -8,18 +9,18 @@
 
 <Panel
   id="shortcut-help"
-  title="Keyboard shortcuts"
-  closeLabel="Close shortcut list"
+  title={t("Keyboard shortcuts")}
+  closeLabel={t("Close shortcut list")}
   placement="bottom"
   {onClose}
 >
   <dl>
     {#each SHORTCUTS as s (s.keys)}
-      <dt><kbd>{s.keys}</kbd></dt>
+      <dt><kbd>{t(s.keys)}</kbd></dt>
       <dd>
-        {#if s.description.endsWith(" SPS")}{s.description.slice(0, -"SPS".length)}<Term
+        {#if t(s.description).endsWith(" SPS")}{t(s.description).slice(0, -"SPS".length)}<Term
             key="term.sps">SPS</Term
-          >{:else}{s.description}{/if}
+          >{:else}{t(s.description)}{/if}
       </dd>
     {/each}
   </dl>

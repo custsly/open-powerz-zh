@@ -1,6 +1,7 @@
 /** The grid of meter tiles (FR 1HHT03): each tile's title. The columns are CSS, in
  * MeterGrid.svelte. */
 
+import { t } from "./i18n/index.svelte";
 import type { DeviceListing } from "./backend";
 import { deviceOptionLabel } from "./format";
 
@@ -30,5 +31,5 @@ export function tileTitle(
 
 /** What a control bar is called: it names the meter its controls act on (AC-4PJRVM.1). */
 export function controlsLabel(title: { name: string; suffix: string }): string {
-  return `Controls for ${title.name}${title.suffix ? ` ${title.suffix}` : ""}`;
+  return t("Controls for {0}", title.name + (title.suffix ? " " + title.suffix : ""));
 }

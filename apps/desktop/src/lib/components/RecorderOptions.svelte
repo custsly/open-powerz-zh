@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   /**
    * The recorder's options (FR AXHK2R): the file's prefix and folder, auto-stop and the row limit.
@@ -117,40 +118,46 @@
     use:focusOnMount
   >
     <div class="titled">
-      <h2 id="recorder-options-title">Recorder options</h2>
+      <h2 id="recorder-options-title">{t("Recorder options")}</h2>
       <InfoButton key="section.recorder" />
     </div>
     {#if locked}
-      <p class="note">These hold for the next recording: stop every recording to change them.</p>
+      <p class="note">
+        {t("These hold for the next recording: stop every recording to change them.")}
+      </p>
     {/if}
     <label class="field">
-      <span>File name prefix</span>
+      <span>{t("File name prefix")}</span>
       <input type="text" placeholder="powerz" bind:value={prefix} disabled={locked} />
     </label>
     <div class="field" role="group" aria-labelledby="recorder-folder-label">
-      <span id="recorder-folder-label">Folder</span>
+      <span id="recorder-folder-label">{t("Folder")}</span>
       <div class="folder">
         <span class="path" title={folder ?? undefined}
-          >{folder ?? (features.recordingFolder ? "Asked at Stop" : "Downloads")}</span
+          >{folder ?? t(features.recordingFolder ? "Asked at Stop" : "Downloads")}</span
         >
-        <DesktopOnly available={features.recordingFolder} label="Choose">
-          <button type="button" disabled={locked || choosing} onclick={chooseFolder}>Choose</button>
+        <DesktopOnly available={features.recordingFolder} label={t("Choose")}>
+          <button type="button" disabled={locked || choosing} onclick={chooseFolder}
+            >{t("Choose")}</button
+          >
           {#if folder !== null}
-            <button type="button" disabled={locked} onclick={() => (folder = null)}>Clear</button>
+            <button type="button" disabled={locked} onclick={() => (folder = null)}
+              >{t("Clear")}</button
+            >
           {/if}
         </DesktopOnly>
       </div>
     </div>
     <label class="check">
       <input type="checkbox" bind:checked={autoStop} disabled={locked} />
-      <span>Auto-stop when the current stays low</span>
+      <span>{t("Auto-stop when the current stays low")}</span>
     </label>
     <label class="field">
-      <span>Below (A)</span>
+      <span>{t("Below (A)")}</span>
       <input type="number" min="0" step="any" bind:value={belowA} disabled={locked || !autoStop} />
     </label>
     <label class="field">
-      <span>For (seconds)</span>
+      <span>{t("For (seconds)")}</span>
       <input
         type="number"
         min="0"
@@ -160,20 +167,20 @@
       />
     </label>
     <label class="field">
-      <span>Row limit</span>
+      <span>{t("Row limit")}</span>
       <input type="number" min="1" step="1" bind:value={maxRows} disabled={locked} />
     </label>
     <p class="note">{memoryDepthText(LIVE_CAPACITY, rateSps)}</p>
     {#if error !== null}
-      <p class="error" role="alert">{error}</p>
+      <p class="error" role="alert">{translateMessage(error)}</p>
     {/if}
     <div class="actions">
-      <button type="button" onclick={onCancel}>Cancel</button>
+      <button type="button" onclick={onCancel}>{t("Cancel")}</button>
       <button
         type="button"
         class="primary"
         disabled={locked || invalid !== null}
-        onclick={() => onSave(draft)}>Save</button
+        onclick={() => onSave(draft)}>{t("Save")}</button
       >
     </div>
   </div>

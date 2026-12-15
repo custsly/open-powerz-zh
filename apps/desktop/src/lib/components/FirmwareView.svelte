@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   /**
    * The firmware update screen (FR V9SK55): the meter's mode and versions, the chosen
    * file's metadata, and Update, enabled only for an inspected file of the meter's model
@@ -104,17 +105,17 @@
   };
 </script>
 
-<section class="meter" aria-label="Meter">
-  <h3>Meter</h3>
+<section class="meter" aria-label={t("Meter")}>
+  <h3>{t("Meter")}</h3>
   {#if shownMeter}
     <dl>
       {#each meterRows as row (row.label)}
-        <dt>{row.label}</dt>
-        <dd>{row.value}</dd>
+        <dt>{t(row.label)}</dt>
+        <dd>{t(row.value)}</dd>
       {/each}
     </dl>
   {:else}
-    <p>No meter is picked.</p>
+    <p>{t("No meter is picked.")}</p>
   {/if}
 </section>
 
@@ -123,12 +124,12 @@
     <button
       type="button"
       disabled={firmware.phase === "updating" || firmware.phase === "confirming"}
-      onclick={() => void firmware.chooseFile()}>Choose file…</button
+      onclick={() => void firmware.chooseFile()}>{t("Choose file…")}</button
     >
   </DesktopOnly>
   {#if firmware.fileError !== null}
     <p class="error" role="alert">
-      {firmware.fileError}
+      {translateMessage(firmware.fileError)}
       <HintText hint={firmware.fileErrorHint} />
     </p>
   {/if}
@@ -143,35 +144,36 @@
       type="button"
       disabled={blocker !== null || firmware.busy}
       onclick={() => firmware.requestUpdate(meter)}
-      aria-describedby={blocker !== null ? "firmware-update-blocker" : undefined}>Update</button
+      aria-describedby={blocker !== null ? "firmware-update-blocker" : undefined}
+      >{t("Update")}</button
     >
     {#if blocker !== null}
-      <p id="firmware-update-blocker" class="blocker">{blocker}</p>
+      <p id="firmware-update-blocker" class="blocker">{translateMessage(blocker)}</p>
     {/if}
   </DesktopOnly>
 </div>
 
 <!-- Mounted before its text, or a screen reader would not announce it (AC-AXHK2M.7). -->
 <p id="firmware-followed" role="status">
-  {#if firmware.followedEnded}{FOLLOWED_UPDATE_ENDED}{/if}
+  {#if firmware.followedEnded}{t(FOLLOWED_UPDATE_ENDED)}{/if}
 </p>
 <p id="firmware-lost" role="status">
-  {#if firmware.followedLost}{FOLLOWED_UPDATE_LOST}{/if}
+  {#if firmware.followedLost}{t(FOLLOWED_UPDATE_LOST)}{/if}
 </p>
 
 {#if firmware.phase === "updating" || firmware.phase === "done" || firmware.phase === "failed" || firmware.phase === "stopped"}
-  <section class="progress" aria-label="Update progress" tabindex="-1" bind:this={progressEl}>
-    <h3>Update progress</h3>
+  <section class="progress" aria-label={t("Update progress")} tabindex="-1" bind:this={progressEl}>
+    <h3>{t("Update progress")}</h3>
     {#if firmware.replug}
       <p class="replug" role="status">
         {replugPrompt(firmware.replug)}
-        <span class="reply">The meter's reply to the jump: {firmware.replug.reply}.</span>
+        <span class="reply">{t("The meter's reply to the jump: {0}.", firmware.replug.reply)}</span>
       </p>
     {/if}
     <ol>
       {#each stageRows as row (row.name)}
         <li data-state={row.state} aria-current={row.state === "current" ? "step" : undefined}>
-          {row.label} <span class="visually-hidden">({STATE_TEXT[row.state]})</span>
+          {row.label} <span class="visually-hidden">({t(STATE_TEXT[row.state] ?? row.state)})</span>
         </li>
       {/each}
     </ol>
@@ -179,10 +181,10 @@
       <p class="stored">{storedNote}</p>
     {/if}
     {#if listedLine !== ""}
-      <p class="listed">Device list: {listedLine}</p>
+      <p class="listed">{t("Device list: {0}", listedLine)}</p>
     {/if}
     <progress
-      aria-label="Write progress"
+      aria-label={t("Write progress")}
       max="100"
       value={writePercent}
       aria-valuemin="0"
@@ -196,10 +198,10 @@
           disabled={firmware.cancelBlocker !== null}
           onclick={() => void firmware.cancelUpdate()}
           aria-describedby={firmware.cancelBlocker !== null ? "firmware-cancel-blocker" : undefined}
-          >{firmware.cancelling ? "Cancelling…" : "Cancel update"}</button
+          >{firmware.cancelling ? t("Cancelling…") : t("Cancel update")}</button
         >
         {#if firmware.cancelBlocker !== null}
-          <p id="firmware-cancel-blocker" class="blocker">{firmware.cancelBlocker}</p>
+          <p id="firmware-cancel-blocker" class="blocker">{t(firmware.cancelBlocker)}</p>
         {/if}
       </div>
     {/if}
@@ -209,12 +211,14 @@
 {#if firmware.phase === "done" && firmware.result !== null}
   <p class="outcome" role="status">
     {#if firmware.result.outcome === "verified"}
-      The meter was updated to {firmware.result.version}.
+      {t("The meter was updated to {0}.", firmware.result.version)}
     {:else}
-      The image was accepted, but the meter stayed in its bootloader. Unplug it and plug it back in.
+      {t(
+        "The image was accepted, but the meter stayed in its bootloader. Unplug it and plug it back in.",
+      )}
     {/if}
   </p>
-  <button type="button" bind:this={closeEl} onclick={() => firmware.dismiss()}>Close</button>
+  <button type="button" bind:this={closeEl} onclick={() => firmware.dismiss()}>{t("Close")}</button>
 {/if}
 
 {#if firmware.phase === "stopped" && firmware.error !== null}
@@ -222,43 +226,43 @@
        colour, no retry; the backend's message says what state the meter may be in. -->
   <div class="outcome" role="status">
     <p>
-      {firmware.error.message}
+      {translateMessage(firmware.error.message)}
       <HintText hint={firmware.error.hint} />
     </p>
-    <p>Nothing was erased: the meter keeps the firmware it had.</p>
-    <p>Next:</p>
+    <p>{t("Nothing was erased: the meter keeps the firmware it had.")}</p>
+    <p>{t("Next:")}</p>
     <ol>
       {#each STOPPED_STEPS as step (step)}
-        <li>{step}</li>
+        <li>{t(step)}</li>
       {/each}
     </ol>
   </div>
-  <button type="button" bind:this={closeEl} onclick={() => firmware.dismiss()}>Close</button>
+  <button type="button" bind:this={closeEl} onclick={() => firmware.dismiss()}>{t("Close")}</button>
 {/if}
 
 {#if firmware.phase === "failed" && firmware.error !== null}
   <div class="outcome error" role="alert">
     <p>
-      {#if firmware.needsRecovery && firmware.failedStage !== null}Failed while: {stageNameLabel(
-          firmware.failedStage,
-          firmware.writeProgress,
-        )}.
+      {#if firmware.needsRecovery && firmware.failedStage !== null}{t(
+          "Failed while: {0}.",
+          stageNameLabel(firmware.failedStage, firmware.writeProgress),
+        )}
       {/if}
-      {firmware.error.message}
+      {translateMessage(firmware.error.message)}
       <HintText hint={firmware.error.hint} />
     </p>
     {#if firmware.needsRecovery}
-      <p>To recover the meter:</p>
+      <p>{t("To recover the meter:")}</p>
       <ol>
         {#each RECOVERY_STEPS as step (step)}
-          <li>{step}</li>
+          <li>{t(step)}</li>
         {/each}
       </ol>
     {:else}
-      <p>Nothing was sent to the meter.</p>
+      <p>{t("Nothing was sent to the meter.")}</p>
     {/if}
   </div>
-  <button type="button" bind:this={closeEl} onclick={() => firmware.dismiss()}>Close</button>
+  <button type="button" bind:this={closeEl} onclick={() => firmware.dismiss()}>{t("Close")}</button>
 {/if}
 
 {#if firmware.releasePrompt !== null}

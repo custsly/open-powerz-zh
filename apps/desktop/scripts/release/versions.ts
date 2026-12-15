@@ -98,7 +98,7 @@ export function checkRelease(files: ReleaseFiles): string[] {
 // A release asset carries no file mode, so a downloaded AppImage is never executable.
 // Tauri names it `<productName>_<version>_amd64.AppImage`.
 export function appImageNote(version: string): string {
-  const file = `open-powerz_${version}_amd64.AppImage`;
+  const file = `open-powerz-zh_${version}_amd64.AppImage`;
   return [
     "### Linux AppImage",
     "",

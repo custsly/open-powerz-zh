@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   import { features } from "../backend";
   import DesktopOnly from "./DesktopOnly.svelte";
   import InfoButton from "./InfoButton.svelte";
@@ -55,7 +56,7 @@
   <div class="head">
     <!-- Not a heading: the card's one heading is Stats; the region carries the name. -->
     <div class="titled">
-      <span class="title" id="meter-settings-title">Meter settings</span>
+      <span class="title" id="meter-settings-title">{t("Meter settings")}</span>
       <InfoButton key="section.settings" />
     </div>
     {#if !panel.editing}
@@ -66,7 +67,7 @@
             onclick={() => void panel.refresh()}
             disabled={!connected || panel.loading || held}
           >
-            Refresh
+            {t("Refresh")}
           </button>
         </DesktopOnly>
         <DesktopOnly available={features.settingsWrite} label="Edit">
@@ -75,14 +76,14 @@
             onclick={startEdit}
             disabled={!connected || panel.loading || !panel.settings}
           >
-            Edit
+            {t("Edit")}
           </button>
         </DesktopOnly>
       </div>
     {/if}
   </div>
   {#if !connected}
-    <p class="hint">Connect a meter to read its settings.</p>
+    <p class="hint">{t("Connect a meter to read its settings.")}</p>
   {:else if panel.editing}
     <form
       class="edit"
@@ -94,7 +95,7 @@
       {#each EDITABLE_SETTINGS as setting (setting.key)}
         {@const id = `meter-setting-${setting.key}`}
         <div class="field">
-          <label for={id}>{setting.label}</label>
+          <label for={id}>{t(setting.label)}</label>
           {#if setting.options}
             <select
               {id}
@@ -103,7 +104,7 @@
               onchange={(e) => edit(setting, e.currentTarget.value)}
             >
               {#each setting.options as option (option.code)}
-                <option value={String(option.code)}>{option.label}</option>
+                <option value={String(option.code)}>{t(option.label)}</option>
               {/each}
             </select>
           {:else}
@@ -123,7 +124,7 @@
       {/each}
       {#if panel.summary.length > 0}
         <div class="summary">
-          <span>The meter will change:</span>
+          <span>{t("The meter will change:")}</span>
           <ul>
             {#each panel.summary as line (line)}
               <li>{line}</li>
@@ -131,48 +132,48 @@
           </ul>
         </div>
       {:else}
-        <p class="hint">Nothing changed yet.</p>
+        <p class="hint">{t("Nothing changed yet.")}</p>
       {/if}
       {#if panel.error}
         <p class="error" role="alert" data-testid={errorTestId}>
-          {panel.error.message}
+          {translateMessage(panel.error.message)}
           <HintText hint={panel.error.hint} />
         </p>
       {/if}
       <div class="actions">
-        <span class="target">Writes to {target}</span>
+        <span class="target">{t("Writes to {0}", target)}</span>
         <button type="button" onclick={() => panel.cancelEdit()} disabled={panel.applying}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button type="submit" disabled={!canApply}>
-          {panel.applying ? "Applying…" : "Apply"}
+          {panel.applying ? t("Applying…") : t("Apply")}
         </button>
       </div>
     </form>
   {:else if panel.error}
     <p class="error" role="alert" data-testid={errorTestId}>
-      {panel.error.message}
+      {translateMessage(panel.error.message)}
       <HintText hint={panel.error.hint} />
     </p>
   {:else if rows.length === 0}
-    <p class="hint">{panel.loading ? "Reading…" : "No settings read yet."}</p>
+    <p class="hint">{panel.loading ? t("Reading…") : t("No settings read yet.")}</p>
   {:else}
     {#if panel.notice}
-      <p class="notice" role="status">{panel.notice}</p>
+      <p class="notice" role="status">{t(panel.notice)}</p>
     {/if}
     {#each panel.warnings as warning (warning)}
-      <p class="notice" role="status">{warning}</p>
+      <p class="notice" role="status">{translateMessage(warning)}</p>
     {/each}
     <dl>
       {#each rows as row (row.key)}
         <div class="row">
-          <dt>{row.label}</dt>
+          <dt>{t(row.label)}</dt>
           <dd>
             <span class="value"
               >{#if row.value.endsWith(" SPS")}{row.value.slice(0, -4)}
-                <Term key="term.sps">SPS</Term>{:else}{row.value}{/if}</span
+                <Term key="term.sps">SPS</Term>{:else}{t(row.value)}{/if}</span
             >
-            <span class="tag" data-tag={row.tag}>{row.tagText}</span>
+            <span class="tag" data-tag={row.tag}>{t(row.tagText)}</span>
           </dd>
         </div>
       {/each}

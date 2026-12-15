@@ -79,7 +79,8 @@ describe("the rate picker after a rate change (AC-CJ3QCD.3)", () => {
   it("cj3qcd: both sample-rate pickers hand their change to pickRate", () => {
     for (const file of ["MeterControls.svelte", "TopBar.svelte"]) {
       const src = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
-      const select = /<select\s+aria-label="Sample rate"[\s\S]*?\{#each/.exec(src)?.[0] ?? "";
+      const select =
+        /<select\s+aria-label=\{t\("Sample rate"\)\}[\s\S]*?\{#each/.exec(src)?.[0] ?? "";
       expect(select, file).toMatch(/onchange=\{[^}]*pickRate\(/);
     }
   });

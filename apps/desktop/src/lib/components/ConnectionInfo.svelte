@@ -1,6 +1,7 @@
 <script lang="ts">
   import GlossaryPopover from "./GlossaryPopover.svelte";
   import { glossaryTrigger, infoIconsShown } from "../infoPopover.svelte";
+  import { t } from "../i18n/index.svelte";
   import { CONNECTION_INFO_LINES, currentConnectionLine } from "../web/connectionInfo";
   import { RELEASES_URL } from "../web/features";
   import type { Session } from "../session.svelte";
@@ -25,10 +26,10 @@
       type="button"
       class="info-button"
       data-glossary-key="section.connection"
-      aria-label="About {trigger.entry.term.toLowerCase()}"
+      aria-label={t("About {0}", t(trigger.entry.term).toLowerCase())}
       aria-expanded={trigger.open}
       aria-controls={trigger.popoverId}
-      title={trigger.entry.short}
+      title={t(trigger.entry.short)}
       onclick={trigger.toggle}>i</button
     >
     <GlossaryPopover
@@ -38,10 +39,12 @@
       anchor={button}
     >
       {#each CONNECTION_INFO_LINES as line (line)}
-        <span class="line">{line}</span>
+        <span class="line">{t(line)}</span>
       {/each}
-      <span class="line">{currentConnectionLine(session)}</span>
-      <a class="line" href={RELEASES_URL} target="_blank" rel="noreferrer">Get the desktop app</a>
+      <span class="line">{t(currentConnectionLine(session))}</span>
+      <a class="line" href={RELEASES_URL} target="_blank" rel="noreferrer"
+        >{t("Get the desktop app")}</a
+      >
     </GlossaryPopover>
   </span>{/if}
 

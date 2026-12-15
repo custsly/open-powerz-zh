@@ -29,6 +29,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { envelopeRange } from "../chartSeries";
   import { StripEnvelope, bridgeColumns } from "../stripEnvelope";
   import { drawLoopCap } from "../drawCap";
@@ -159,7 +160,11 @@
     }
     onbox?.(next);
     const tenths = range.t1Ms - range.t0Ms < 10_000;
-    const text = `${clockText(range.t0Ms - originMs, tenths)} to ${clockText(range.t1Ms - originMs, tenths)}`;
+    const text = t(
+      "{0} to {1}",
+      clockText(range.t0Ms - originMs, tenths),
+      clockText(range.t1Ms - originMs, tenths),
+    );
     if (text !== valueText) valueText = text;
     // The window's start can reach the session end less its span.
     const seconds = (ms: number): number => Math.round(Math.max(0, ms - originMs) / 100) / 10;
@@ -424,7 +429,7 @@
       class:pointer-focus={pointerFocus}
       onblur={() => (pointerFocus = false)}
       role="slider"
-      aria-label="Visible range"
+      aria-label={t("Visible range")}
       aria-valuetext={valueText}
       aria-valuenow={valueNow}
       aria-valuemin={0}

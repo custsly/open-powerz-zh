@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import type { ThemeChoice } from "../theme";
 
   /** System / Light / Dark as one segmented control: the pressed segment is the current choice.
@@ -23,8 +24,8 @@
 <div
   class="segmented"
   role={inMenu ? "group" : "radiogroup"}
-  aria-label="Theme"
-  title="Theme (T cycles)"
+  aria-label={t("Theme")}
+  title={t("Theme (T cycles)")}
 >
   {#each OPTIONS as option (option.value)}
     <button
@@ -33,7 +34,7 @@
       tabindex={inMenu ? -1 : undefined}
       aria-checked={choice === option.value}
       class:selected={choice === option.value}
-      onclick={() => onChoose(option.value)}>{option.label}</button
+      onclick={() => onChoose(option.value)}>{t(option.label)}</button
     >
   {/each}
 </div>

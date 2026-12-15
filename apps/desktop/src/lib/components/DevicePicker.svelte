@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { onMount } from "svelte";
   import {
     backendAvailable,
@@ -67,8 +68,8 @@
   const entryLabels = $derived([
     ...(session.devices.length > 0
       ? session.devices.map((d) => deviceOptionLabel(d, hideSerial, session.devices))
-      : ["No device"]),
-    ...menuActions.map((a) => a.label),
+      : [t("No device")]),
+    ...menuActions.map((a) => t(a.label)),
   ]);
 
   /** The sizer is drawn after mount only. The app itself never renders on a server, but
@@ -103,7 +104,7 @@
        wide as its longest entry needs (FR 350H0S), yet may still shrink under fit-shrink. -->
   <span class="picker-box">
     <select
-      aria-label="Device"
+      aria-label={t("Device")}
       title={selectedLabel}
       disabled={session.active || session.flashing || session.devices.length === 0}
       value={session.selectedId ?? ""}
@@ -118,10 +119,10 @@
       {#each session.devices as device (`${device.id}|${device.mode}`)}
         <option value={device.id}>{deviceOptionLabel(device, hideSerial, session.devices)}</option>
       {:else}
-        <option value="">No device</option>
+        <option value="">{t("No device")}</option>
       {/each}
       {#each menuActions as action (action.value)}
-        <option value={action.value}>{action.label}</option>
+        <option value={action.value}>{t(action.label)}</option>
       {/each}
     </select>
     {#if mounted}
@@ -136,24 +137,27 @@
     <ConnectionInfo {session} />
   {/if}
   {#if pickedAbsent}
-    <span class="absent-note">Not connected — plug it in</span>
+    <span class="absent-note">{t("Not connected — plug it in")}</span>
     <button
       type="button"
       class="connect-hint"
-      title="Reads the device list again"
+      title={t("Reads the device list again")}
       disabled={session.flashing}
       onclick={refresh}
     >
-      Refresh
+      {t("Refresh")}
     </button>
   {/if}
   {#if hintAction}
     <button
       type="button"
       class="connect-hint"
-      title="Opens the browser's meter picker, like “{hintAction.label}” in the device menu"
+      title={t(
+        "Opens the browser's meter picker, like “{0}” in the device menu",
+        t(hintAction.label),
+      )}
       disabled={session.flashing}
-      onclick={() => void hintAction.run()}>Pick “{hintAction.label}”</button
+      onclick={() => void hintAction.run()}>{t("Pick “{0}”", t(hintAction.label))}</button
     >
   {/if}
 </span>

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { isChinese, t, tc } from "./lib/i18n/index.svelte";
   import {
     attach,
     backendAvailable,
+    setNativeLanguage,
     connect,
     connectedMeters,
     currentMeterCommands,
@@ -274,7 +276,7 @@
       id === null
         ? undefined
         : (meters.get(id)?.listing ?? session.devices.find((d) => d.id === id));
-    return listing ? writeTargetName(listing, hideSerial, session.devices) : "no meter";
+    return listing ? writeTargetName(listing, hideSerial, session.devices) : t("no meter");
   });
 
   /** A tile's recording and export: the full view's meter keeps the app's. */
@@ -524,6 +526,8 @@
   let view: "meter" | "pd" | "trigger" | "records" | "logo" | "firmware" | "file" = $state("meter");
   /** The grid shows, so each tile carries its meter's controls (AC-4PJRVM.1). */
   const controlsInTiles = $derived(view === "meter" && meters.showGrid);
+  $effect(() => setNativeLanguage(isChinese()));
+
   const ALL_VIEWS = ["meter", "pd", "records", "logo", "trigger", "firmware", "file"] as const;
   const ALL_VIEW_TABS = [
     { id: "meter", label: "Meter" },
@@ -1369,8 +1373,8 @@
   <!-- AC-R13Y5W.1: a web page can neither open the file manager nor name a path. -->
   {#if features.fileReveal}
     <div class="file-actions">
-      <button type="button" onclick={() => revealFile(path)}>{revealLabel}</button>
-      <button type="button" onclick={() => copyPath(path)}>Copy path</button>
+      <button type="button" onclick={() => revealFile(path)}>{t(revealLabel)}</button>
+      <button type="button" onclick={() => copyPath(path)}>{t("Copy path")}</button>
     </div>
   {/if}
 {/snippet}
@@ -1407,7 +1411,7 @@
     onSelectSource={(source) => (requestedSource = source)}
   >
     {#snippet views()}
-      <div class="view-tabs" role="tablist" aria-label="Views">
+      <div class="view-tabs" role="tablist" aria-label={t("Views")}>
         {#each VIEW_TABS as tab (tab.id)}
           <!-- Not <button>: the top bar's one-row layout counts its buttons. -->
           <div
@@ -1420,7 +1424,7 @@
             onclick={() => selectView(tab.id)}
             onkeydown={onTabKeydown}
           >
-            {tab.label}
+            {tc("tab", tab.label)}
           </div>
         {/each}
       </div>
@@ -1434,7 +1438,7 @@
         onclick={() => void openRecording()}
         onkeydown={(e) => pressOnKey(e, () => void openRecording())}
       >
-        Open recording
+        {t("Open recording")}
       </div>
       {#if canAddMeter}
         <div
@@ -1446,7 +1450,7 @@
           onclick={openAddMeter}
           onkeydown={(e) => pressOnKey(e, openAddMeter)}
         >
-          Add meter
+          {t("Add meter")}
         </div>
       {/if}
     {/snippet}
@@ -1464,15 +1468,15 @@
     {#if recordingFile.working}
       {@const progress = recordingFile.progress}
       <div class="file-opening" role="status">
-        <span>Opening recording</span>
+        <span>{t("Opening recording")}</span>
         {#if progress !== null && progress.total > 0}
-          <progress aria-label="Opening progress" max={progress.total} value={progress.done}
+          <progress aria-label={t("Opening progress")} max={progress.total} value={progress.done}
           ></progress>
         {:else}
           <!-- No value: a plain moving bar, for a total not known. -->
-          <progress aria-label="Opening progress"></progress>
+          <progress aria-label={t("Opening progress")}></progress>
         {/if}
-        <button type="button" onclick={() => void recordingFile.cancel()}>Cancel</button>
+        <button type="button" onclick={() => void recordingFile.cancel()}>{t("Cancel")}</button>
       </div>
     {/if}
     <div
@@ -1487,14 +1491,14 @@
           <!-- One tile of the grid expanded (AC-1HHT03.2): its readout, and the way back. -->
           <div class="expanded-meter">
             <button type="button" class="all-meters" onclick={() => meters.collapse()}>
-              All meters
+              {t("All meters")}
             </button>
             <Readout session={meters.focused.session} />
           </div>
         {:else}
           <Readout {session} />
         {/if}
-        <section class="chart panel" aria-label="Chart">
+        <section class="chart panel" aria-label={t("Chart")}>
           <Chart
             bind:this={chart}
             history={chartHistory}
@@ -1646,14 +1650,14 @@
     {/if}
     {#if view === "logo" && meterConnected}
       <div class="logo-view" role="tabpanel" id="view-logo" aria-labelledby="tab-logo">
-        <h2>Startup logo</h2>
+        <h2>{t("Startup logo")}</h2>
         <StartupLogoView logo={startupLogo} target={writeTarget} />
       </div>
     {/if}
     {#if view === "firmware" && advancedFirmware}
       <div class="firmware-view" role="tabpanel" id="view-firmware" aria-labelledby="tab-firmware">
         <div class="titled">
-          <h2>Firmware</h2>
+          <h2>{tc("tab", "Firmware")}</h2>
           <InfoButton key="section.firmware" />
         </div>
         <FirmwareView {firmware} meter={firmwareMeter} {hideSerial} />

@@ -4,6 +4,7 @@
  * and fits the meter's model (AC .2).
  */
 
+import { t } from "./i18n/index.svelte";
 import type {
   ConnectedInfo,
   DeviceListing,
@@ -160,17 +161,17 @@ export const STOPPED_STEPS: readonly string[] = [
 export function stageLabel(stage: FlashStage): string {
   switch (stage.stage) {
     case "switching":
-      return "Switching to the bootloader";
+      return t("Switching to the bootloader");
     case "erasing":
-      return "Erasing the application area";
+      return t("Erasing the application area");
     case "writing":
-      return `Writing ${formatCount(stage.done)} / ${formatCount(stage.total)} bytes`;
+      return t("Writing {0} / {1} bytes", formatCount(stage.done), formatCount(stage.total));
     case "verifying":
-      return "Verifying the image";
+      return t("Verifying the image");
     case "finished":
-      return "Image accepted";
+      return t("Image accepted");
     case "returning":
-      return "Returning to the application";
+      return t("Returning to the application");
   }
 }
 
@@ -183,13 +184,21 @@ export function storedBytesNote(
 ): string | null {
   if (writeTotal === null || imageSize === null || writeTotal <= imageSize) return null;
   const extra = writeTotal - imageSize;
-  return `The file stores ${formatCount(extra)} bytes past its ${formatCount(imageSize)}-byte image, and the update sends all ${formatCount(writeTotal)}.`;
+  return t(
+    "The file stores {0} bytes past its {1}-byte image, and the update sends all {2}.",
+    formatCount(extra),
+    formatCount(imageSize),
+    formatCount(writeTotal),
+  );
 }
 
 /** The replug prompt: if the meter does not restart by itself after a jump, the user
  * unplugs it and plugs it back in (AC .4). */
 export function replugPrompt(replug: Omit<FlashReplug, "stage">): string {
-  return `Unplug the meter and plug it back in (no buttons) if it does not restart by itself. Waiting for ${replug.to} mode.`;
+  return t(
+    "Unplug the meter and plug it back in (no buttons) if it does not restart by itself. Waiting for {0} mode.",
+    t(replug.to),
+  );
 }
 
 /** The label of the stage `name`; the write stage with `progress`, without counts while none. */
@@ -198,7 +207,7 @@ export function stageNameLabel(
   progress: { done: number; total: number } | null,
 ): string {
   if (name !== "writing") return stageLabel({ stage: name });
-  return progress === null ? "Writing the image" : stageLabel({ stage: "writing", ...progress });
+  return progress === null ? t("Writing the image") : stageLabel({ stage: "writing", ...progress });
 }
 
 /** How often a reloaded page asks the backend about the running update (AC-4PJRVJ.3). */
@@ -382,7 +391,7 @@ export class FirmwareUpdate {
     if (meter === null) return "Pick a meter to update.";
     if (meter.mode === "legacy_bootloader") return LEGACY_BOOTLOADER_HELP;
     if (info.model.toUpperCase() !== meter.model.toUpperCase()) {
-      return `This file is for the ${info.model}, but the meter is a ${meter.model}.`;
+      return t("This file is for the {0}, but the meter is a {1}.", info.model, meter.model);
     }
     return null;
   }

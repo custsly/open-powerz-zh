@@ -3,6 +3,7 @@
  * options by `chartOptions`.
  */
 
+import { t } from "./i18n/index.svelte";
 import {
   CHART_SERIES,
   LINE_WIDTH,
@@ -145,7 +146,10 @@ export function lowContrastWarning(color: string, theme: ResolvedTheme): string 
   if (!HEX_COLOR.test(color)) return null;
   const ratio = contrastRatio(color, THEME_COLORS[theme].bg);
   if (ratio >= MIN_LINE_CONTRAST) return null;
-  return `Low contrast: ${ratio.toFixed(1)}:1 on the chart background (3:1 or more reads well).`;
+  return t(
+    "Low contrast: {0}:1 on the chart background (3:1 or more reads well).",
+    ratio.toFixed(1),
+  );
 }
 
 /** The one app-wide key the chart style is kept under, not one per meter. */

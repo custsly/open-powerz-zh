@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, languageChoice, chooseLanguage } from "../i18n/index.svelte";
   import { aboutLines } from "../about";
   import { appInfo, type AppInfo, type ConnectedInfo } from "../backend";
   import { deviceDetailsRows } from "../deviceDetails";
@@ -46,7 +47,7 @@
   let info: AppInfo | null = $state(null);
 
   const lines = $derived(
-    aboutLines(info ?? { appVersion: "(unknown)", protocolVersion: "(unknown)" }),
+    aboutLines(info ?? { appVersion: t("(unknown)"), protocolVersion: t("(unknown)") }),
   );
 
   $effect(() => {
@@ -56,23 +57,44 @@
   });
 </script>
 
-<Panel id="about" title="About" closeLabel="Close About" placement="top" {onClose} {returnFocus}>
+<Panel
+  id="about"
+  title={t("About")}
+  closeLabel={t("Close About")}
+  placement="top"
+  {onClose}
+  {returnFocus}
+>
   {#each lines as line (line)}
-    <p>{line}</p>
+    <p>{t(line)}</p>
   {/each}
   {#if details !== null}
-    <section aria-label="Device details">
-      <h3>Device details</h3>
+    <section aria-label={t("Device details")}>
+      <h3>{t("Device details")}</h3>
       <dl>
         {#each deviceDetailsRows(details, hideSerial) as row, i (`${row.label}:${i}`)}
-          <dt>{row.label}</dt>
+          <dt>{t(row.label)}</dt>
           <dd>{row.value}</dd>
         {/each}
       </dl>
     </section>
   {/if}
-  <section aria-label="Settings">
-    <h3>Settings</h3>
+  <section aria-label={t("Settings")}>
+    <h3>{t("Settings")}</h3>
+    <label class="language">
+      {t("Interface language")}
+      <select
+        aria-label={t("Interface language")}
+        value={languageChoice()}
+        onchange={(e) => chooseLanguage(e.currentTarget.value)}
+        aria-describedby="language-scope"
+      >
+        <option value="system">{t("Use system language")}</option>
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </label>
+    <p class="language-scope" id="language-scope">{t("Applies to this app only.")}</p>
     <button
       type="button"
       role="switch"
@@ -81,7 +103,7 @@
       disabled={advancedFirmwareLocked && advancedFirmware}
       onclick={() => onAdvancedFirmware?.(!advancedFirmware)}
     >
-      Advanced firmware
+      {t("Advanced firmware")}
     </button>
     <button
       type="button"
@@ -90,7 +112,7 @@
       aria-checked={hideSerial}
       onclick={() => onHideSerial?.(!hideSerial)}
     >
-      Hide serial numbers
+      {t("Hide serial numbers")}
     </button>
     <button
       type="button"
@@ -99,7 +121,7 @@
       aria-checked={showInfoIcons}
       onclick={() => onShowInfoIcons?.(!showInfoIcons)}
     >
-      Show (i) icons
+      {t("Show (i) icons")}
     </button>
   </section>
 </Panel>
@@ -119,6 +141,16 @@
     margin: 0;
   }
   dt {
+    color: var(--muted);
+  }
+  .language {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+  .language-scope {
+    font-size: 0.8125rem;
     color: var(--muted);
   }
   .switch {

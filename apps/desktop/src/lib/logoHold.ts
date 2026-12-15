@@ -3,6 +3,7 @@
  * send to the meter. Pure conditions the app and its controls derive from the hold.
  */
 
+import { t } from "./i18n/index.svelte";
 import type { LogoPhase } from "./logo.svelte";
 import { recordButton, type RecordingPhase } from "./recording.svelte";
 import type { ShortcutAction } from "./shortcuts";
@@ -47,7 +48,7 @@ export function recordDisabled(phase: RecordingPhase, canRecord: boolean, held: 
 
 /** A held control's tooltip names the write; otherwise the control keeps its own. */
 export function holdTitle(held: boolean, own: string | undefined): string | undefined {
-  return held ? LOGO_HOLD_TITLE : own;
+  return held ? t(LOGO_HOLD_TITLE) : own;
 }
 
 /** Tabs a firmware update holds; a logo write holds these and the Firmware tab too. */

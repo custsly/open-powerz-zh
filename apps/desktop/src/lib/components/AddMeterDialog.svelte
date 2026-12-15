@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /**
    * Add a meter (FR 1HHT03): picks one more device to connect beside the meters already
    * connected, which are not offered again. Opens with the picker focused, keeps Tab
@@ -66,9 +67,9 @@
     tabindex="-1"
     onkeydown={onKey}
   >
-    <h2 id="add-meter-title">Add a meter</h2>
+    <h2 id="add-meter-title">{t("Add a meter")}</h2>
     <select
-      aria-label="Device"
+      aria-label={t("Device")}
       bind:value={picked}
       disabled={devices.length === 0}
       use:focusOnMount
@@ -76,16 +77,16 @@
       {#each devices as device (device.id)}
         <option value={device.id}>{deviceOptionLabel(device, hideSerial, listed)}</option>
       {:else}
-        <option value="">No other device</option>
+        <option value="">{t("No other device")}</option>
       {/each}
     </select>
     <div class="actions">
-      <button type="button" onclick={onCancel}>Cancel</button>
+      <button type="button" onclick={onCancel}>{t("Cancel")}</button>
       <button
         type="button"
         class="primary"
         disabled={picked === ""}
-        onclick={() => onConnect(picked)}>Connect</button
+        onclick={() => onConnect(picked)}>{t("Connect")}</button
       >
     </div>
   </div>

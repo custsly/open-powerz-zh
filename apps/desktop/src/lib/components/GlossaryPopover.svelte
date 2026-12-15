@@ -25,6 +25,7 @@
 
 <script lang="ts">
   import { GLOSSARY, type GlossaryKey } from "../glossary";
+  import { t, tc } from "../i18n/index.svelte";
   import { infoPopover } from "../infoPopover.svelte";
   import { placePopover } from "../popoverPlacement";
   import type { Snippet } from "svelte";
@@ -52,6 +53,7 @@
   } = $props();
 
   const entry = $derived(GLOSSARY[key]);
+  const short = $derived(t(entry.short));
 
   let node = $state<HTMLElement>();
   let left = $state(0);
@@ -77,7 +79,8 @@
   }
 
   $effect(() => {
-    if (open) place();
+    // A language change can resize an open popover.
+    if (open && short) place();
   });
 
   /** Closes the popover and puts focus back on its trigger. */
@@ -96,8 +99,8 @@
    * trigger unless the click put it on another control. */
   function onOutsideClick(e: MouseEvent): void {
     if (!open) return;
-    const t = e.target;
-    if (t instanceof Node && (node?.contains(t) || anchor?.contains(t))) return;
+    const target = e.target;
+    if (target instanceof Node && (node?.contains(target) || anchor?.contains(target))) return;
     if (infoPopover.openKey === id) infoPopover.close();
     const active = document.activeElement;
     if (active === null || active === document.body) anchor?.focus();
@@ -113,14 +116,14 @@
   {id}
   class="popover"
   role="dialog"
-  aria-label={entry.term}
+  aria-label={tc("glossary", entry.term)}
   hidden={!open}
   style:left="{left}px"
   style:top="{top}px"
 >
-  <span class="short">{entry.short}</span>
+  <span class="short">{short}</span>
   {#if entry.long}
-    <span class="long">{entry.long}</span>
+    <span class="long">{t(entry.long)}</span>
   {/if}
   {#if children && open}
     {@render children()}

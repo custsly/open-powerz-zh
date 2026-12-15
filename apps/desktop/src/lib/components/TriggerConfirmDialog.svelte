@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /**
    * The trigger view's confirmation for a request above 5 V (FR DGSQ6S): a modal
    * dialog that names the voltage and the output, opens with Cancel focused (the safer
@@ -27,8 +28,8 @@
 
   const title = $derived(
     voltageMv > 0
-      ? `Request ${Number((voltageMv / 1000).toFixed(2))} V?`
-      : "Request more than 5 V?",
+      ? t("Request {0} V?", Number((voltageMv / 1000).toFixed(2)))
+      : t("Request more than 5 V?"),
   );
 
   let box = $state<HTMLElement>();
@@ -95,16 +96,16 @@
     onkeydown={onKey}
   >
     <h2 id="trigger-confirm-title">{title}</h2>
-    <p id="trigger-confirm-text">{text}</p>
+    <p id="trigger-confirm-text">{t(text)}</p>
     {#if rememberable}
       <label class="remember">
         <input type="checkbox" bind:checked={remember} />
-        Don't ask again until I go back to 5 V or disconnect
+        {t("Don't ask again until I go back to 5 V or disconnect")}
       </label>
     {/if}
     <div class="actions">
-      <button type="button" use:focusOnMount onclick={onCancel}>Cancel</button>
-      <button type="button" class="primary" onclick={onConfirm}>Confirm</button>
+      <button type="button" use:focusOnMount onclick={onCancel}>{t("Cancel")}</button>
+      <button type="button" class="primary" onclick={onConfirm}>{t("Confirm")}</button>
     </div>
   </div>
 </div>

@@ -5,6 +5,7 @@
    * app only" and a link to the releases page, and the real control is not rendered.
    */
   import type { Snippet } from "svelte";
+  import { t } from "../i18n/index.svelte";
   import { DESKTOP_ONLY_TEXT, RELEASES_URL } from "../web/features";
 
   let { available, label, children }: { available: boolean; label: string; children: Snippet } =
@@ -15,10 +16,10 @@
   {@render children()}
 {:else}
   <span class="desktop-only">
-    <button type="button" disabled>{label}</button>
+    <button type="button" disabled>{t(label)}</button>
     <span class="note"
-      >{DESKTOP_ONLY_TEXT} ·
-      <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">Download</a></span
+      >{t(DESKTOP_ONLY_TEXT)} ·
+      <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">{t("Download")}</a></span
     >
   </span>
 {/if}

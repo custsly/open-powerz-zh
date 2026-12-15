@@ -5,6 +5,7 @@
  * it, and Apply sends it once and shows the block as read back.
  */
 
+import { t } from "./i18n/index.svelte";
 import {
   toUiError,
   type EditableSettingKey,
@@ -113,7 +114,14 @@ export function changeSummary(settings: MeterSettings, changes: SettingChanges):
     const code = changes[s.key];
     if (code === undefined) continue;
     const row = settings.fields.find((f) => f.key === s.key);
-    lines.push(`${row?.label ?? s.label}: ${row?.value ?? "?"} → ${settingValueText(s, code)}`);
+    lines.push(
+      t(
+        "{0}: {1} → {2}",
+        t(row?.label ?? s.label),
+        t(row?.value ?? "?"),
+        t(settingValueText(s, code)),
+      ),
+    );
   }
   return lines;
 }

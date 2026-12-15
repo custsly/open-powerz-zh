@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /**
    * The PD view's in-app Clear confirmation (FR TGE83C): an alert dialog that opens with
    * Cancel focused, keeps Tab inside, and closes on Escape.
@@ -48,13 +49,13 @@
     tabindex="-1"
     onkeydown={onKey}
   >
-    <h2 id="pd-clear-title">Clear the capture?</h2>
+    <h2 id="pd-clear-title">{t("Clear the capture?")}</h2>
     <p id="pd-clear-text">
-      Every captured PD packet is removed from the table. A running capture goes on.
+      {t("Every captured PD packet is removed from the table. A running capture goes on.")}
     </p>
     <div class="actions">
-      <button type="button" use:focusOnMount onclick={onCancel}>Cancel</button>
-      <button type="button" class="primary" onclick={onConfirm}>Clear</button>
+      <button type="button" use:focusOnMount onclick={onCancel}>{t("Cancel")}</button>
+      <button type="button" class="primary" onclick={onConfirm}>{t("Clear")}</button>
     </div>
   </div>
 </div>

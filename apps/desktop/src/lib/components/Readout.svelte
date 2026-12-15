@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   import Term from "./Term.svelte";
   import { DASH, currentDirectionText, readoutView } from "../format";
@@ -18,7 +19,7 @@
   ]);
 </script>
 
-<section class="readout panel" aria-label="Live readout">
+<section class="readout panel" aria-label={t("Live readout")}>
   <span class="readout-info"><InfoButton key="section.meter" /></span>
   <div class="primary">
     <div class="cell">
@@ -34,34 +35,34 @@
       <span class="value" aria-label="IBUS"
         ><span class="digits" class:empty={view.ibus === DASH}>{view.ibus}</span><span class="unit"
           >A</span
-        ><span class="arrow" aria-hidden="true" title={direction ?? undefined}
+        ><span class="arrow" aria-hidden="true" title={direction ? t(direction) : undefined}
           >{view.ibusArrow}</span
         ></span
       >
       {#if direction}
-        <span class="visually-hidden">{direction}</span>
+        <span class="visually-hidden">{t(direction)}</span>
       {/if}
     </div>
     <div class="cell">
-      <span class="label">Power</span>
-      <span class="value" aria-label="Power"
+      <span class="label">{t("Power")}</span>
+      <span class="value" aria-label={t("Power")}
         ><span class="digits" class:empty={view.power === DASH}>{view.power}</span><span
           class="unit">W</span
         ></span
       >
     </div>
-    <div class="cell" title={view.tempTooltip ?? undefined}>
-      <span class="label">Temp</span>
+    <div class="cell" title={view.tempTooltip ? t(view.tempTooltip) : undefined}>
+      <span class="label">{t("Temp")}</span>
       <span
         class="value"
-        aria-label="Temperature"
+        aria-label={t("Temperature")}
         aria-describedby={view.tempTooltip ? "readout-temp-note" : undefined}
         ><span class="digits" class:empty={view.temp === DASH}>{view.temp}</span><span class="unit"
           >°C</span
         ></span
       >
       {#if view.tempTooltip}
-        <span id="readout-temp-note" class="visually-hidden">{view.tempTooltip}</span>
+        <span id="readout-temp-note" class="visually-hidden">{t(view.tempTooltip)}</span>
       {/if}
     </div>
   </div>
@@ -84,7 +85,7 @@
     {/each}
   </div>
   {#if session.stalled}
-    <p class="stall-notice" role="status">{STALL_NOTICE}</p>
+    <p class="stall-notice" role="status">{t(STALL_NOTICE)}</p>
   {/if}
 </section>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   import Term from "./Term.svelte";
   import type { MessageSop } from "../backend";
@@ -78,7 +79,7 @@
 
 <div class="console-sections">
   <section class="card" aria-labelledby="pd-builder-title">
-    <h2 id="pd-builder-title"><Term key="term.pd">PD</Term> message builder</h2>
+    <h2 id="pd-builder-title"><Term key="term.pd">PD</Term> {t("message builder")}</h2>
     <form
       class="builder"
       onsubmit={(e) => {
@@ -86,13 +87,13 @@
         void sendBuilt();
       }}
     >
-      <label for="pd-builder-target">Target</label>
+      <label for="pd-builder-target">{t("Target")}</label>
       <select id="pd-builder-target" bind:value={target}>
-        {#each TARGETS as t (t.value)}
-          <option value={t.value}>{t.label}</option>
+        {#each TARGETS as item (item.value)}
+          <option value={item.value}>{item.label}</option>
         {/each}
       </select>
-      <label for="pd-builder-type">Message type</label>
+      <label for="pd-builder-type">{t("Message type")}</label>
       <input
         id="pd-builder-type"
         type="number"
@@ -103,36 +104,36 @@
         bind:value={msgType}
       />
       {#if typeError}
-        <p id="pd-builder-type-error" class="error" role="alert">{typeError}</p>
+        <p id="pd-builder-type-error" class="error" role="alert">{t(typeError)}</p>
       {/if}
-      <label for="pd-builder-objects">Data objects</label>
+      <label for="pd-builder-objects">{t("Data objects")}</label>
       <input
         id="pd-builder-objects"
         type="text"
         spellcheck="false"
         autocomplete="off"
-        placeholder="empty: a control message"
+        placeholder={t("empty: a control message")}
         aria-describedby={objectsError ? "pd-builder-objects-error" : undefined}
         bind:value={objects}
       />
       {#if objectsError}
-        <p id="pd-builder-objects-error" class="error" role="alert">{objectsError}</p>
+        <p id="pd-builder-objects-error" class="error" role="alert">{t(objectsError)}</p>
       {/if}
       <div class="actions">
-        <button type="submit" class="primary" disabled={controlsOff}>Send message</button>
+        <button type="submit" class="primary" disabled={controlsOff}>{t("Send message")}</button>
         <button
           type="button"
           disabled={controlsOff}
           onclick={() => {
             if (!held) void pdConsole.sendMessage(DISCOVER_IDENTITY_CABLE);
-          }}>Discover cable identity</button
+          }}>{t("Discover cable identity")}</button
         >
       </div>
     </form>
   </section>
 
   <section class="card" aria-labelledby="pd-cable-title">
-    <h2 id="pd-cable-title">Cable identity</h2>
+    <h2 id="pd-cable-title">{t("Cable identity")}</h2>
     {#if pdConsole.cable}
       {@const c = pdConsole.cable}
       <dl class="facts">
@@ -142,31 +143,31 @@
           <dt>PID</dt>
           <dd>{hex(c.pid)}</dd>
         {/if}
-        <dt>Type</dt>
-        <dd>{c.active ? "Active" : "Passive"}</dd>
+        <dt>{t("Type")}</dt>
+        <dd>{c.active ? t("Active") : t("Passive")}</dd>
         {#if c.max_voltage_v !== null}
-          <dt>Max voltage</dt>
+          <dt>{t("Max voltage")}</dt>
           <dd>{c.max_voltage_v} V</dd>
         {/if}
         {#if c.max_current_ma !== null}
-          <dt>Max current</dt>
+          <dt>{t("Max current")}</dt>
           <dd>{Number((c.max_current_ma / 1000).toFixed(2))} A</dd>
         {/if}
         <dt><Term key="term.epr">EPR</Term></dt>
-        <dd>{c.epr_capable ? "EPR capable" : "Not EPR capable"}</dd>
+        <dd>{c.epr_capable ? t("EPR capable") : t("Not EPR capable")}</dd>
       </dl>
     {:else}
-      <p class="muted">No cable has answered yet.</p>
+      <p class="muted">{t("No cable has answered yet.")}</p>
     {/if}
   </section>
 
   <section class="card console" aria-labelledby="pd-console-title">
     <div class="titled">
-      <h2 id="pd-console-title">Console</h2>
+      <h2 id="pd-console-title">{t("Console")}</h2>
       <InfoButton key="section.console" />
     </div>
     <form class="line" onsubmit={(e) => void sendLine(e)}>
-      <label for="pd-console-command">Command</label>
+      <label for="pd-console-command">{t("Command")}</label>
       <input
         id="pd-console-command"
         type="text"
@@ -174,15 +175,15 @@
         autocomplete="off"
         bind:value={command}
       />
-      <button type="submit" disabled={controlsOff}>Send</button>
+      <button type="submit" disabled={controlsOff}>{t("Send")}</button>
     </form>
     {#if pdConsole.error}
       <p class="error" role="alert" {@attach reveal}>
-        {pdConsole.error.message}
+        {translateMessage(pdConsole.error.message)}
         <HintText hint={pdConsole.error.hint} />
       </p>
     {/if}
-    <div class="transcript" role="log" aria-label="Console transcript">
+    <div class="transcript" role="log" aria-label={t("Console transcript")}>
       {#each pdConsole.lines as line, i (i)}
         <div class={line.direction}>{formatLine(line)}</div>
       {/each}

@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.svelte";
 import type { DeviceListing, Sample } from "./backend";
 
 /** Shown in place of a value while there is none (e.g. disconnected). */
@@ -117,7 +118,7 @@ export function deviceOptionLabel(
   hidden: boolean,
   among: readonly DeviceListing[] = [],
 ): string {
-  if (device.demo_scenario !== null) return `Demo device — ${device.demo_scenario}`;
+  if (device.demo_scenario !== null) return t("Demo device — {0}", t(device.demo_scenario));
   let name = device.serial && !hidden ? `${device.model} — ${device.serial}` : device.model;
   if (hidden) {
     const n = sameModelNumber(device, among);
@@ -126,12 +127,12 @@ export function deviceOptionLabel(
   // A meter the web edition reaches over WebHID says so, last (AC-EHY1JX.2).
   if (device.id.startsWith("webhid:")) name = `${name} (HID)`;
   // A meter in bootloader mode is listed as such (FR V9SK52, AC .5).
-  if (device.mode === "bootloader") name = `${name} (bootloader mode)`;
+  if (device.mode === "bootloader") name = t("{0} (bootloader mode)", name);
   // A meter on the old bootloader is listed as an experimental CLI update (FR RXGEC1, AC .3).
   if (device.mode === "legacy_bootloader")
-    name = `${name} (old bootloader, experimental CLI update)`;
+    name = t("{0} (old bootloader, experimental CLI update)", name);
   // The picked meter that left the list says so (FR NWGY72, AC .1).
-  return device.absent === true ? `${name} — not connected` : name;
+  return device.absent === true ? t("{0} — not connected", name) : name;
 }
 
 /** Who a meter write goes to, for its confirm or Apply row (FR NWGY72, AC .5): the demo
@@ -143,9 +144,9 @@ export function writeTargetName(
   among: readonly DeviceListing[] = [],
 ): string {
   if (device.demo_scenario !== null)
-    return `${deviceOptionLabel(device, hidden)} (no meter is written)`;
+    return t("{0} (no meter is written)", deviceOptionLabel(device, hidden));
   const name = deviceOptionLabel(device, hidden, among);
-  return hidden ? `${name} — serial hidden` : name;
+  return hidden ? t("{0} — serial hidden", name) : name;
 }
 
 /** `device`'s 1-based place among the real meters of its model in `among`: by serial
@@ -187,5 +188,5 @@ const BADGE_LABELS: Record<ConnectionState, string> = {
 
 /** Human label for a connection state. */
 export function badgeLabel(state: ConnectionState): string {
-  return BADGE_LABELS[state];
+  return t(BADGE_LABELS[state]);
 }

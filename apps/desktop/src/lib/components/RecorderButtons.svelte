@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /** Pause (while a recording runs) and Options, next to a Record button. They add no box
    * of their own, so they sit in the row around them. */
   import { holdTitle } from "../logoHold";
@@ -21,17 +22,17 @@
 {#if recording.phase === "recording"}
   <button
     type="button"
-    title={holdTitle(held, "Pause or resume writing rows; the meter and the chart go on")}
+    title={t(holdTitle(held, "Pause or resume writing rows; the meter and the chart go on") ?? "")}
     disabled={held}
     onclick={onTogglePause}
   >
-    {recording.paused ? "Resume" : "Pause"}
+    {t(recording.paused ? "Resume" : "Pause")}
   </button>
 {/if}
 <button
   type="button"
-  aria-label="Recorder options"
-  title={holdTitle(held, "Recorder options")}
+  aria-label={t("Recorder options")}
+  title={t(holdTitle(held, "Recorder options") ?? "")}
   disabled={held}
   onclick={(e) => {
     // WebKit leaves a clicked button unfocused, and the dialog hands focus back to this one.
@@ -39,5 +40,5 @@
     onRecorderOptions();
   }}
 >
-  Options
+  {t("Options")}
 </button>

@@ -1,3 +1,4 @@
+import { t, translateMessage } from "./i18n/index.svelte";
 /**
  * Device details and firmware warnings for the connected meter (FR V9SK52).
  * The backend decides which warnings apply; this module only words them.
@@ -6,22 +7,19 @@
 import type { ConnectedInfo, DeviceListing, DeviceMode, FirmwareWarningCode } from "./backend";
 import { displaySerial } from "./format";
 
-/** What a meter on the old (2.1) bootloader means for the user, with the how-to link:
- * the same text as the engine's `LEGACY_BOOTLOADER_HELP` (FR BKSE70, AC .5). */
-export const LEGACY_BOOTLOADER_HELP =
-  "This meter's bootloader is an old generation (2.1-style), supported only experimentally, from the CLI; nothing was sent to it. Unplug the meter and plug it back in (no buttons) to return to the application firmware. An experimental path, tested on one real meter with bootloader 2.1 (a retry after a failed run and a start from the application are not yet verified), is opt-in with `powerz firmware flash FILE --i-understand --experimental-old-bootloader`. See https://github.com/nesquikm/open-powerz/blob/main/docs/how-to/update-firmware.md#old-bootloader";
+export { LEGACY_BOOTLOADER_HELP } from "./legacyBootloader";
 
 /** The mode in plain words. */
 export function modeLabel(mode: DeviceMode): string {
   switch (mode) {
     case "application":
-      return "Application";
+      return t("Application");
     case "bootloader":
-      return "Bootloader";
+      return t("Bootloader");
     case "legacy_bootloader":
-      return "Old bootloader";
+      return t("Old bootloader");
     default:
-      return "Unknown";
+      return t("Unknown");
   }
 }
 
@@ -34,8 +32,8 @@ export interface DetailRow {
 /** The update check in plain words: unavailable when HEAD was not read, and never
  * "update required" until that meaning is confirmed on a meter (AC-V9SK52.3). */
 function updateCheckLabel(updateRequired: boolean | null): string {
-  if (updateRequired === null) return "unavailable";
-  return updateRequired ? "not recognised" : "up to date";
+  if (updateRequired === null) return t("unavailable");
+  return t(updateRequired ? "not recognised" : "up to date");
 }
 
 /** The device details rows of the connected meter; a missing value shows a dash,
@@ -50,7 +48,10 @@ export function deviceDetailsRows(info: ConnectedInfo, hidden: boolean): DetailR
     { label: "Bootloader", value: orDash(info.bootloader_version) },
     { label: "Serial", value: displaySerial(orDash(info.serial), hidden) },
     { label: "Update check", value: updateCheckLabel(info.update_required) },
-    ...info.firmware_problems.map((value) => ({ label: "Firmware status", value })),
+    ...info.firmware_problems.map((value) => ({
+      label: "Firmware status",
+      value: translateMessage(value),
+    })),
   ];
 }
 
@@ -59,9 +60,17 @@ export function firmwareWarningText(code: FirmwareWarningCode, info: ConnectedIn
   const fw = info.firmware_version;
   switch (code) {
     case "too_old":
-      return `Firmware ${fw} is older than ${info.min_supported_firmware}, the oldest supported version. Update the meter.`;
+      return t(
+        "Firmware {0} is older than {1}, the oldest supported version. Update the meter.",
+        fw,
+        info.min_supported_firmware,
+      );
     case "outdated":
-      return `Firmware ${fw} is older than ${info.known_latest_firmware}, the newest version known.`;
+      return t(
+        "Firmware {0} is older than {1}, the newest version known.",
+        fw,
+        info.known_latest_firmware,
+      );
   }
 }
 

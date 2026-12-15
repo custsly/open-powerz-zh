@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import uPlot from "uplot";
   import { untrack } from "svelte";
   import { toAlignedData, type ChartFrame } from "../chartData";
@@ -185,8 +186,8 @@
   }
 </script>
 
-<section class="sub-chart" aria-label="Sub-chart">
-  <SeriesLegend {theme} {visibility} onToggle={toggle} label="Sub-chart series" />
+<section class="sub-chart" aria-label={t("Sub-chart")}>
+  <SeriesLegend {theme} {visibility} onToggle={toggle} label={t("Sub-chart series")} />
   <div class="sub-plot" bind:this={host}></div>
 </section>
 

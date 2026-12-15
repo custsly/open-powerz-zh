@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   import Term from "./Term.svelte";
   import InfoButton from "./InfoButton.svelte";
   import uPlot from "uplot";
@@ -458,7 +459,12 @@
             });
       await saveChartImage(chartImageName(choice.format, new Date()), choice.format, bytes);
     } catch (e) {
-      saveError = `The image was not saved: ${e instanceof Error ? e.message : String(e)}`;
+      // Tauri rejects with a UiError object. Preserve the backend diagnostic and
+      // localise it when rendered, like the browser's Error.message.
+      saveError =
+        typeof e === "object" && e !== null && "message" in e && typeof e.message === "string"
+          ? e.message
+          : String(e);
     }
   }
   /** The ruler's cursors and values (AC-AXHK2T.1). */
@@ -1564,7 +1570,8 @@
           ctx.globalAlpha = 1;
           ctx.setLineDash([]);
           ctx.font = `${Math.round(FOLD_CHIP_FONT_PX * ratio)}px system-ui, sans-serif`;
-          const chip = foldChip(x, ctx.measureText(tick.label).width, self.bbox, ratio);
+          const tickLabel = t(tick.label);
+          const chip = foldChip(x, ctx.measureText(tickLabel).width, self.bbox, ratio);
           const colors = foldChipColors(theme);
           if (chip !== null) {
             ctx.fillStyle = colors.background;
@@ -1572,7 +1579,7 @@
             ctx.fillStyle = colors.text;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(tick.label, (chip.left + chip.right) / 2, (chip.top + chip.bottom) / 2);
+            ctx.fillText(tickLabel, (chip.left + chip.right) / 2, (chip.top + chip.bottom) / 2);
           }
           ctx.restore();
           if (E2E_BUILD && probe !== null) {
@@ -1585,7 +1592,7 @@
                     t0Ms: min,
                     t1Ms: max,
                     x: css.x(x),
-                    label: tick.label,
+                    label: tickLabel,
                     chip: css.box(chip),
                     plot: css.box({ left, top, right: left + width, bottom: top + height }),
                     fontPx: FOLD_CHIP_FONT_PX,
@@ -1862,13 +1869,13 @@
 <div class="chart-wrap">
   <div class="toolbar">
     <InfoButton key="section.chart" />
-    <div class="windows" role="group" aria-label="Live window">
+    <div class="windows" role="group" aria-label={t("Live window")}>
       {#each LIVE_WINDOWS as w (w.id)}
         <button
           type="button"
           aria-pressed={presetPressed(view, w.id)}
           class:primary={presetPressed(view, w.id)}
-          onclick={() => pickWindow(w.id)}>{w.label}</button
+          onclick={() => pickWindow(w.id)}>{t(w.label)}</button
         >
       {/each}
     </div>
@@ -1877,15 +1884,15 @@
       class="zero-based"
       class:primary={zeroBased}
       aria-pressed={zeroBased}
-      title="Start every value axis at zero, so small changes are drawn to scale"
-      onclick={toggleZeroBased}>Zero-based axes</button
+      title={t("Start every value axis at zero, so small changes are drawn to scale")}
+      onclick={toggleZeroBased}>{t("Zero-based axes")}</button
     >
     <input
       type="range"
       class="zoom-slider"
-      aria-label="Zoom"
+      aria-label={t("Zoom")}
       aria-valuetext={zoomText}
-      title="Zoom: visible span"
+      title={t("Zoom: visible span")}
       min="0"
       max={ZOOM_SLIDER_MAX}
       step="1"
@@ -1895,13 +1902,15 @@
     />
     <!-- The span the slider sets, in the time axis's own format; screen readers hear it
          as the slider's value text. -->
-    <span class="zoom-span" title="Zoom: visible span" aria-hidden="true"
+    <span class="zoom-span" title={t("Zoom: visible span")} aria-hidden="true"
       >{active ? zoomText : ""}</span
     >
     <button type="button" aria-expanded={optionsOpen} onclick={() => (optionsOpen = !optionsOpen)}
-      >Chart options</button
+      >{t("Chart options")}</button
     >
-    <button type="button" disabled={!hasData} onclick={() => (saveOpen = true)}>Save image</button>
+    <button type="button" disabled={!hasData} onclick={() => (saveOpen = true)}
+      >{t("Save image")}</button
+    >
     <button
       type="button"
       class="live"
@@ -1909,8 +1918,8 @@
       class:paused={active && !liveBtn.pressed}
       aria-pressed={livePressed}
       disabled={view.mode === "live" && !hasData}
-      title={liveBtn.title}
-      onclick={() => gesture(liveToggle(view))}>{liveBtn.label}</button
+      title={t(liveBtn.title)}
+      onclick={() => gesture(liveToggle(view))}>{t(liveBtn.label)}</button
     >
   </div>
   {#if optionsOpen}
@@ -1932,21 +1941,21 @@
   {#if edOn}
     <p class="ed-note">
       <span class="ed-swatch" style:border-color={edColor(theme)}></span>
-      <Term key="term.ed">E.D.</Term>{ED_DEFINITION.slice("E.D.".length)}
+      <Term key="term.ed">E.D.</Term>{t(ED_DEFINITION).slice("E.D.".length)}
     </p>
   {/if}
   <SeriesLegend {theme} {visibility} onToggle={toggle} style={chartStyle} />
   {#if hasPd}
-    <ul class="pd-legend" aria-label="PD markers">
+    <ul class="pd-legend" aria-label={t("PD markers")}>
       {#each PD_MARKER_KINDS as k (k.kind)}
         <li data-kind={k.kind}>
           <span class="swatch" style:background-color={markerColors(theme)[k.kind]}></span>
-          {k.label}
+          {t(k.label)}
         </li>
       {/each}
     </ul>
   {/if}
-  <p class="visually-hidden" role="status" aria-live="polite">{announcement}</p>
+  <p class="visually-hidden" role="status" aria-live="polite">{t(announcement)}</p>
   {#if rulerOn && ruler.ruler !== null}
     <RulerReadout items={ruler.readout} announcement={ruler.announcement} onReset={resetRuler} />
   {/if}
@@ -1959,7 +1968,11 @@
     />
   {/if}
   {#if saveError !== ""}
-    <p class="extras-note" role="alert">{saveError}</p>
+    <p class="extras-note" role="alert">
+      {saveError.startsWith("The image was not saved: ")
+        ? translateMessage(saveError)
+        : t("The image was not saved: {0}", translateMessage(saveError))}
+    </p>
   {/if}
   {#if chartStyle.title !== ""}
     <!-- Text interpolation: the title is shown as typed, never parsed as markup (AC-AXHK2V.4). -->
@@ -1971,7 +1984,7 @@
       <span class="hover-time">{formatSessionTime(hover.t_ms - originMs(), 3)}</span>
       {#each hover.values as v (v.key)}
         <span class="hover-value">
-          <span class="hover-label">{seriesDef(v.key)?.label ?? v.key}</span>
+          <span class="hover-label">{t(seriesDef(v.key)?.label ?? v.key)}</span>
           {formatHoverValue(v)}
         </span>
       {/each}
@@ -1979,7 +1992,7 @@
       <!-- After a disconnect the last session stays on screen to look back at; the note
            takes the readout's line so it covers no axis or trace. -->
       <p class="banner">
-        Meter disconnected, showing the last session. Connect a meter to start a new one.
+        {t("Meter disconnected, showing the last session. Connect a meter to start a new one.")}
       </p>
     {/if}
   </div>
@@ -1992,7 +2005,9 @@
     bind:this={host}
     role="application"
     tabindex="0"
-    aria-label="Chart. Click or drag to move the playhead, Alt-drag to zoom to a range, middle-drag or Shift-drag to pan, double-click to fit the session; the wheel or a pinch zooms, Shift-wheel or a horizontal scroll pans; left and right arrows step the playhead, up and down arrows zoom, J, K and L shuttle the playhead, Home jumps to the session start, End returns to live."
+    aria-label={t(
+      "Chart. Click or drag to move the playhead, Alt-drag to zoom to a range, middle-drag or Shift-drag to pan, double-click to fit the session; the wheel or a pinch zooms, Shift-wheel or a horizontal scroll pans; left and right arrows step the playhead, up and down arrows zoom, J, K and L shuttle the playhead, Home jumps to the session start, End returns to live.",
+    )}
     onkeydown={onKeydown}
     onblur={() => (pointerFocus = false)}
   >
@@ -2007,11 +2022,11 @@
       />
     {/if}
     {#if !active && !hasData}
-      <p class="empty-state">Connect a meter to start</p>
+      <p class="empty-state">{t("Connect a meter to start")}</p>
     {/if}
     {#if historyError !== null && view.mode === "history"}
       <p class="history-error" role="status">
-        {historyError}
+        {translateMessage(historyError)}
         <HintText hint={historyHint} />
       </p>
     {/if}

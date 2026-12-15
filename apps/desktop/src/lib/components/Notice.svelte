@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, translateMessage } from "../i18n/index.svelte";
   import type { Snippet } from "svelte";
   import HintText from "./HintText.svelte";
 
@@ -27,11 +28,11 @@
   aria-live={tone === "error" ? undefined : "polite"}
 >
   <div class="text">
-    {#if message}<p class="message">{message}</p>{/if}
+    {#if message}<p class="message">{translateMessage(message)}</p>{/if}
     {#if hint}<p class="hint"><HintText {hint} /></p>{/if}
     {@render children?.()}
   </div>
-  <button type="button" onclick={onDismiss}>Dismiss</button>
+  <button type="button" onclick={onDismiss}>{t("Dismiss")}</button>
 </div>
 
 <style>

@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { translateMessage } from "../i18n/index.svelte";
   import { splitHint } from "../hint";
 
   /** An error's hint, inline: its backtick quotes become code. Nothing without a hint. */
   let { hint }: { hint: string | null } = $props();
 </script>
 
-{#each splitHint(hint ?? "") as part, i (i)}{#if part.code}<code>{part.text}</code
+{#each splitHint(translateMessage(hint ?? "")) as part, i (i)}{#if part.code}<code>{part.text}</code
     >{:else}{part.text}{/if}{/each}
 
 <style>

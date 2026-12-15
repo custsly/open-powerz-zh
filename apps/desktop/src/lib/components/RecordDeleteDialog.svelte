@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tc } from "../i18n/index.svelte";
   /**
    * The Records view's delete confirmation (FR JKWT3V, AC .3): an alert dialog that
    * asks for the record name (or `all`) to be typed; Delete stays disabled until it
@@ -68,18 +69,18 @@
     onkeydown={onKey}
   >
     <h2 id="record-delete-title">
-      {name === null ? "Delete all records?" : `Delete record “${name}”?`}
+      {name === null ? t("Delete all records?") : t("Delete record “{0}”?", name)}
     </h2>
     <p id="record-delete-text">
       {name === null
-        ? "Every offline record is removed from the meter."
-        : "The record is removed from the meter."}
-      A CSV backup is written first; nothing is deleted when the backup fails.
+        ? t("Every offline record is removed from the meter.")
+        : t("The record is removed from the meter.")}
+      {t("A CSV backup is written first; nothing is deleted when the backup fails.")}
     </p>
-    <p data-testid="record-delete-target">Deletes on {target}</p>
+    <p data-testid="record-delete-target">{t("Deletes on {0}", target)}</p>
     <form onsubmit={submit}>
       <label>
-        <span>Type <strong>{want}</strong> to confirm</span>
+        <span>{tc("confirm", "Type")} <strong>{want}</strong> {t("to confirm")}</span>
         <input
           type="text"
           bind:value={typed}
@@ -89,8 +90,8 @@
         />
       </label>
       <div class="actions">
-        <button type="button" onclick={onCancel}>Cancel</button>
-        <button type="submit" class="primary danger" disabled={!matches}>Delete</button>
+        <button type="button" onclick={onCancel}>{t("Cancel")}</button>
+        <button type="submit" class="primary danger" disabled={!matches}>{t("Delete")}</button>
       </div>
     </form>
   </div>

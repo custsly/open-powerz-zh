@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { untrack } from "svelte";
   import type uPlot from "uplot";
   import { formatSessionTime } from "../chartSeries";
@@ -129,9 +130,9 @@
         text,
         valueText:
           side === "before"
-            ? `${text}, before the view`
+            ? t("{0}, before the view", text)
             : side === "after"
-              ? `${text}, after the view`
+              ? t("{0}, after the view", text)
               : text,
         min: Math.round(b.t0Ms - origin),
         max: Math.round(b.t1Ms - origin),
@@ -206,7 +207,7 @@
       class:edge-after={c.side === "after"}
       role="slider"
       tabindex="0"
-      aria-label="Ruler cursor {c.name}"
+      aria-label={t("Ruler cursor {0}", c.name)}
       aria-orientation="horizontal"
       aria-valuemin={c.min}
       aria-valuemax={c.max}

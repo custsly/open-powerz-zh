@@ -10,6 +10,8 @@ pub mod firmware_flash;
 pub mod history;
 pub mod launch_file;
 pub mod logo;
+#[cfg(target_os = "macos")]
+mod mac_menu;
 pub mod pd_capture;
 pub mod pd_import;
 pub mod recording;
@@ -53,6 +55,49 @@ fn app_info() -> AppInfo {
         app_version: env!("CARGO_PKG_VERSION").to_owned(),
         protocol_version: powerz_protocol::VERSION.to_owned(),
     }
+}
+
+/// Shared only by the native file dialogs. Meter settings use a separate command path.
+#[derive(Default)]
+struct DialogLanguage(AtomicBool);
+
+#[tauri::command]
+fn set_native_language(
+    app: tauri::AppHandle,
+    chinese: bool,
+    language: tauri::State<'_, DialogLanguage>,
+) -> Result<(), String> {
+    language.0.store(chinese, Ordering::Relaxed);
+    #[cfg(target_os = "macos")]
+    if let Some(menu) = app.menu() {
+        mac_menu::translate(&menu, chinese).map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+    Ok(())
+}
+
+fn filter_caption(name: &str, chinese: bool) -> &str {
+    if !chinese {
+        return name;
+    }
+    match name {
+        "PD capture" => "PD 抓包文件",
+        "Vendor PD log" => "原厂 PD 日志",
+        "Recording" => "记录文件",
+        "Logo image" => "开机画面",
+        "Firmware file" => "固件文件",
+        "SQLite database" => "SQLite 数据库",
+        _ => name,
+    }
+}
+
+fn dialog_caption<'a>(app: &tauri::AppHandle, name: &'a str) -> &'a str {
+    use tauri::Manager;
+    filter_caption(
+        name,
+        app.state::<DialogLanguage>().0.load(Ordering::Relaxed),
+    )
 }
 
 type AppManager = DeviceManager<AppOpener, SystemClock>;
@@ -916,7 +961,7 @@ fn choose_open_path(
     let Some(choice) = app
         .dialog()
         .file()
-        .add_filter(name, extensions)
+        .add_filter(dialog_caption(app, name), extensions)
         .blocking_pick_file()
     else {
         return Ok(None);
@@ -1326,7 +1371,7 @@ fn ask_save_path(
     app.dialog()
         .file()
         .set_file_name(suggested_name)
-        .add_filter(name, extensions)
+        .add_filter(dialog_caption(app, name), extensions)
         .blocking_save_file()
 }
 
@@ -1857,6 +1902,7 @@ const LAUNCH_FILE_EVENT: &str = "launch-file";
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
+        .manage(DialogLanguage::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage({
@@ -1889,6 +1935,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             app_info,
+            set_native_language,
             list_devices,
             watch_devices,
             connect,
@@ -2183,6 +2230,22 @@ mod tests {
                 handlers.split(',').any(|h| h.trim() == name),
                 "{name} is not registered"
             );
+        }
+    }
+
+    #[test]
+    fn native_dialog_captions_do_not_change_file_types() {
+        for (name, zh) in [
+            ("PD capture", "PD 抓包文件"),
+            ("Recording", "记录文件"),
+            ("Vendor PD log", "原厂 PD 日志"),
+            ("Firmware file", "固件文件"),
+            ("Logo image", "开机画面"),
+            ("SQLite database", "SQLite 数据库"),
+            ("CSV", "CSV"),
+        ] {
+            assert_eq!(filter_caption(name, true), zh);
+            assert_eq!(filter_caption(name, false), name);
         }
     }
 

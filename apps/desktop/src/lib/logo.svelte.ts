@@ -2,6 +2,7 @@
  * The Startup logo view's state (FR MEHQC0).
  */
 
+import { t } from "./i18n/index.svelte";
 import type {
   BuiltinLogoName,
   LogoPreview,
@@ -184,7 +185,7 @@ export class StartupLogoState {
     if (meter.model === null) return "The meter's model has not been read yet.";
     // HID sessions report the USB product name ("POWER-Z KM003C"); match the model token.
     if (!meter.model.split(/\s+/).includes("KM003C"))
-      return `The startup logo needs a KM003C; this meter is a ${meter.model}.`;
+      return t("The startup logo needs a KM003C; this meter is a {0}.", meter.model);
     if (meter.settings === null) return "The meter's settings have not been read yet.";
     return null;
   }
@@ -214,7 +215,7 @@ export class StartupLogoState {
   }
   /** What the Upload confirmation says about the startup duration (AC-QG6RNY.1). */
   get uploadConfirmText(): string {
-    return `The startup duration goes from ${this.startupDuration ?? "unknown"} to 3 s.`;
+    return t("The startup duration goes from {0} to 3 s.", t(this.startupDuration ?? "unknown"));
   }
   /** What the Remove confirmation says about the startup duration (AC-QG6RNY.1). */
   get removeConfirmText(): string {

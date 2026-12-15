@@ -1,5 +1,5 @@
 //! The desktop backend inspects a local firmware container and returns its
-//! metadata with the English release notes, or a plain-language error
+//! metadata with the original bilingual release notes, or a plain-language error
 //! (FR V9SK53, AC .2 and .3). No meter is involved. Every container is
 //! synthetic, built by the shared test builder.
 
@@ -25,7 +25,7 @@ fn write_file(name: &str, bytes: &[u8]) -> PathBuf {
 // ---- AC-V9SK53.3: metadata for the UI ----
 
 #[test]
-fn inspect_returns_the_metadata_with_english_notes() {
+fn inspect_returns_the_metadata_with_both_sets_of_notes() {
     let path = write_file(
         "valid.bin",
         &ContainerBuilder::new().payload_sized(&[5u8; 300]).build(),
@@ -43,6 +43,7 @@ fn inspect_returns_the_metadata_with_english_notes() {
             "crc": "A175E4A0",
             "size": 300,
             "stored_size": 300,
+            "release_notes_zh": CN_NOTES,
             "release_notes_en": EN_NOTES,
         })
     );

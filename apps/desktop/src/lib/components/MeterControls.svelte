@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /** The control bar of one meter's tile (AC-4PJRVM.1): named after its meter, it acts on
    * that meter only. */
   import type { Snippet } from "svelte";
@@ -69,7 +70,7 @@
 
 <div class="controls" role="group" aria-label={label}>
   <select
-    aria-label="Sample rate"
+    aria-label={t("Sample rate")}
     title={picker.label ?? undefined}
     disabled={picker.disabled || held}
     value={rateSps}
@@ -81,29 +82,29 @@
   </select>
   <button
     type="button"
-    title={holdTitle(held, "Record to CSV")}
+    title={holdTitle(held, t("Record to CSV"))}
     aria-pressed={recording.phase === "recording"}
     disabled={recordDisabled(recording.phase, canRecord, held)}
     onclick={onToggleRecording}
   >
-    {record.label}
+    {t(record.label)}
   </button>
   <RecorderButtons {recording} {held} {onTogglePause} {onRecorderOptions} />
   <button
     type="button"
-    title={holdTitle(held, "Export the session so far to CSV")}
+    title={holdTitle(held, t("Export the session so far to CSV"))}
     disabled={exportJob.running || !canRecord || session.latest === null || held}
     onclick={onExport}
   >
-    Export
+    {t("Export")}
   </button>
   <button
     type="button"
-    title={holdTitle(held, "Export the session so far to a vendor-layout .db file")}
+    title={holdTitle(held, t("Export the session so far to a vendor-layout .db file"))}
     disabled={exportJob.running || !canRecord || session.latest === null || held}
     onclick={onExportDb}
   >
-    Export .db
+    {t("Export .db")}
   </button>
   {#if recording.indicator !== null}
     <span class="indicator" class:paused={recording.paused} role="timer">{recording.indicator}</span
@@ -111,7 +112,7 @@
   {/if}
   {#if exportJob.running}
     <progress
-      aria-label="Export progress"
+      aria-label={t("Export progress")}
       max={exportJob.total || 1}
       value={exportJob.total > 0 ? exportJob.done : undefined}
     ></progress>
@@ -122,7 +123,7 @@
     disabled={session.flashing || held}
     onclick={onDisconnect}
   >
-    Disconnect
+    {t("Disconnect")}
   </button>
 </div>
 <!-- The full view's notice stack is hidden with the grid: a tile says it itself. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import type { Snippet } from "svelte";
 
   /**
@@ -67,7 +68,7 @@
 >
   <header>
     <h2 id={`${id}-title`}>{title}</h2>
-    <button type="button" onclick={onClose} aria-label={closeLabel}>Close</button>
+    <button type="button" onclick={onClose} aria-label={closeLabel}>{t("Close")}</button>
   </header>
   {@render children()}
 </div>
@@ -78,6 +79,8 @@
     right: 1rem;
     z-index: 10;
     max-width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
     padding: 0.75rem 1rem;
     background: var(--surface);
     color: var(--text);

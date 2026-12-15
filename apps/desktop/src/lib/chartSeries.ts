@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.svelte";
 import uPlot from "uplot";
 import type { LiveWindowId } from "./chartData";
 import { dashAnchorStepMs, traceDashes } from "./dashPath";
@@ -635,7 +636,7 @@ export function chartOptions({
       const stroke = seriesStroke(s.key, pxRatio, look?.width);
       const color = look ? strokeColor(look.color, look.opacity) : p.text;
       return {
-        label: s.label,
+        label: t(s.label),
         scale: s.axis,
         show: visibility[s.key],
         stroke: color,
@@ -670,7 +671,7 @@ export function chartOptions({
       scale: a.id,
       side: a.side === "left" ? 3 : 1,
       show: shown.includes(a.id),
-      label: a.title,
+      label: t(a.title),
       // A little air between the rotated title and its tick labels.
       labelGap: 6,
       values: labelCache((splits, incr) => axisTicks(splits, incr)),

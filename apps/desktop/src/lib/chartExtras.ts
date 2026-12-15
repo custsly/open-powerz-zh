@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.svelte";
 import type uPlot from "uplot";
 import { dashAnchorStepMs, traceDashes } from "./dashPath";
 import { drawLoopCap } from "./drawCap";
@@ -97,10 +98,10 @@ export function extrasNotes(
 ): string[] {
   const notes: string[] = [];
   if (options.marks !== "off" && totals.marks === false) {
-    notes.push(`No ${options.marks} in this run yet, so no marks.`);
+    notes.push(t("No {0} in this run yet, so no marks.", t(options.marks)));
   }
   if (options.ed && totals.energy === false) {
-    notes.push("No energy in this session yet, so no E.D. line.");
+    notes.push(t("No energy in this session yet, so no E.D. line."));
   }
   return notes;
 }

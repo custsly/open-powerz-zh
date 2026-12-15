@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tc, translateMessage } from "../i18n/index.svelte";
   import { untrack } from "svelte";
   import { features } from "../backend";
   import { BUILTIN_LOGOS, type StartupLogoState } from "../logo.svelte";
@@ -23,8 +24,8 @@
   /** What the finished write did, in words. */
   const writtenLabel = $derived(
     logo.action === "remove"
-      ? "Logo removed: read-back verified."
-      : "Logo uploaded: read-back verified.",
+      ? t("Logo removed: read-back verified.")
+      : t("Logo uploaded: read-back verified."),
   );
 
   let canvas = $state<HTMLCanvasElement | null>(null);
@@ -64,39 +65,40 @@
   const areaLabel = $derived.by(() => {
     const a = logo.area;
     if (a === null) return null;
-    if (a.status === "empty") return "The meter holds no logo (empty).";
-    if (a.status === "unrecognised") return "The meter's logo area holds something unrecognised.";
-    const mode = a.mode === "alpha" ? "transparent" : "opaque";
-    return `The meter holds a ${a.width} × ${a.height} logo (${mode}).`;
+    if (a.status === "empty") return t("The meter holds no logo (empty).");
+    if (a.status === "unrecognised")
+      return t("The meter's logo area holds something unrecognised.");
+    const mode = a.mode === "alpha" ? t("transparent") : t("opaque");
+    return t("The meter holds a {0} × {1} logo ({2}).", a.width ?? "—", a.height ?? "—", mode);
   });
 
   /** What the running write is doing, in words. */
   const progressLabel = $derived.by(() => {
     const p = logo.progress;
-    if (p === null) return "Starting the write…";
+    if (p === null) return t("Starting the write…");
     return p.step === "chunks"
-      ? `Writing chunk ${p.done} of ${p.total}`
-      : `Read-back ${p.done} of ${p.total}`;
+      ? t("Writing chunk {0} of {1}", p.done, p.total)
+      : t("Read-back {0} of {1}", p.done, p.total);
   });
 
   /** The running read's chunks done of the total, in words (FR CJ3QCD). */
   const readProgressLabel = $derived.by(() => {
     const p = logo.readProgress;
-    return p === null ? null : `Reading chunk ${p.done} of ${p.total}`;
+    return p === null ? null : t("Reading chunk {0} of {1}", p.done, p.total);
   });
 
   function bytes(n: number): string {
-    return `${n.toLocaleString("en-US")} bytes`;
+    return t("{0} bytes", n.toLocaleString("en-US"));
   }
 </script>
 
-<section class="logo" aria-label="Startup logo">
+<section class="logo" aria-label={t("Startup logo")}>
   <div class="pick">
     <button type="button" disabled={logo.busy} onclick={() => void logo.choose()}>
-      Choose image…
+      {t("Choose image…")}
     </button>
     <fieldset class="mode" disabled={logo.busy}>
-      <legend>Background</legend>
+      <legend>{t("Background")}</legend>
       <label>
         <input
           type="radio"
@@ -105,7 +107,7 @@
           disabled={logo.opaqueDisabledReason !== null}
           onchange={() => void logo.setAlpha(false)}
         />
-        Opaque
+        {t("Opaque")}
       </label>
       <label>
         <input
@@ -114,33 +116,33 @@
           checked={logo.alpha}
           onchange={() => void logo.setAlpha(true)}
         />
-        Transparent
+        {t("Transparent")}
       </label>
     </fieldset>
   </div>
   {#if logo.opaqueDisabledReason !== null}
-    <p class="disabled-reason" data-testid="logo-mode-reason">{logo.opaqueDisabledReason}</p>
+    <p class="disabled-reason" data-testid="logo-mode-reason">{t(logo.opaqueDisabledReason)}</p>
   {/if}
-  <p class="formats">PNG, JPEG, BMP or a raw logo file (.bin).</p>
+  <p class="formats">{t("PNG, JPEG, BMP or a raw logo file (.bin).")}</p>
   <div class="builtins" role="group" aria-labelledby="logo-builtins-label">
-    <span id="logo-builtins-label">Or use the open-powerz logo:</span>
+    <span id="logo-builtins-label">{t("Or use the open-powerz logo:")}</span>
     {#each BUILTIN_LOGOS as b (b.name)}
       <button
         type="button"
         disabled={logo.busy}
         aria-pressed={logo.builtin === b.name}
-        onclick={() => void logo.useBuiltin(b.name)}>{b.label}</button
+        onclick={() => void logo.useBuiltin(b.name)}>{t(b.label)}</button
       >
     {/each}
   </div>
 
   <p class="duration">
-    Startup screen: <span data-testid="logo-duration">{logo.startupDuration ?? "not read yet"}</span
-    >
+    {t("Startup screen:")}
+    <span data-testid="logo-duration">{t(logo.startupDuration ?? "not read yet")}</span>
   </p>
   {#if logo.durationOff}
     <div class="duration-hint" data-testid="logo-duration-hint">
-      <p>The startup screen is off. Upload turns it on at 3 s, or show it now for:</p>
+      <p>{t("The startup screen is off. Upload turns it on at 3 s, or show it now for:")}</p>
       <div class="duration-choices">
         {#each [1, 3, 5] as const as s (s)}
           <button
@@ -151,13 +153,13 @@
         {/each}
       </div>
       {#if logo.durationError}
-        <p class="error">{logo.durationError.message}</p>
+        <p class="error">{translateMessage(logo.durationError.message)}</p>
       {/if}
     </div>
   {/if}
 
   {#if logo.error && !logo.preview}
-    <p class="error" role="alert">{logo.error.message}</p>
+    <p class="error" role="alert">{translateMessage(logo.error.message)}</p>
   {/if}
 
   {#if logo.preview}
@@ -170,26 +172,26 @@
         height={p.height}
         style:width="{p.width}px"
         style:height="{p.height}px"
-        aria-label="Logo preview, {p.width} × {p.height} pixels"
+        aria-label={t("Logo preview, {0} × {1} pixels", p.width, p.height)}
       ></canvas>
     </div>
     <dl class="numbers">
       <div>
-        <dt>Size</dt>
+        <dt>{tc("logo", "Size")}</dt>
         <dd data-testid="logo-size">{p.width} × {p.height}</dd>
       </div>
       <div>
-        <dt>Blob</dt>
+        <dt>{t("Blob")}</dt>
         <dd data-testid="logo-blob-size">{bytes(p.blob_size)}</dd>
       </div>
       <div>
-        <dt>Chunks</dt>
+        <dt>{t("Chunks")}</dt>
         <dd data-testid="logo-chunks">{p.chunks}</dd>
       </div>
     </dl>
     {#if p.small_side_warning}
       <p class="warning" data-testid="logo-small-warning">
-        A side is below 48 pixels: the logo may be hard to see on the meter.
+        {t("A side is below 48 pixels: the logo may be hard to see on the meter.")}
       </p>
     {/if}
   {/if}
@@ -199,27 +201,27 @@
       <button
         type="button"
         disabled={logo.busy || logo.uploadDisabledReason !== null}
-        title={logo.uploadDisabledReason ?? undefined}
+        title={logo.uploadDisabledReason ? t(logo.uploadDisabledReason) : undefined}
         onclick={() => logo.askUpload()}
       >
-        Upload
+        {t("Upload")}
       </button>
     </DesktopOnly>
     <DesktopOnly available={features.logoUpload} label="Remove">
       <button
         type="button"
         disabled={logo.busy || logo.removeDisabledReason !== null}
-        title={logo.removeDisabledReason ?? undefined}
+        title={logo.removeDisabledReason ? t(logo.removeDisabledReason) : undefined}
         onclick={() => logo.askRemove()}
       >
-        Remove
+        {t("Remove")}
       </button>
     </DesktopOnly>
     <button
       type="button"
       disabled={logo.busy || logo.reading || logo.readDisabledReason !== null}
-      title={logo.readDisabledReason ?? undefined}
-      onclick={() => void logo.read()}>Read</button
+      title={logo.readDisabledReason ? t(logo.readDisabledReason) : undefined}
+      onclick={() => void logo.read()}>{t("Read")}</button
     >
   </div>
   {#if logo.reading && readProgressLabel !== null}
@@ -240,8 +242,8 @@
         <button
           type="button"
           disabled={logo.busy || logo.reading || logo.readDisabledReason !== null}
-          title={logo.readDisabledReason ?? undefined}
-          onclick={() => void logo.read(true)}>Show stored logo</button
+          title={logo.readDisabledReason ? t(logo.readDisabledReason) : undefined}
+          onclick={() => void logo.read(true)}>{t("Show stored logo")}</button
         >
       {/if}
       {#if a?.image && a.width !== null && a.height !== null}
@@ -253,7 +255,7 @@
             height={a.height}
             style:width="{a.width}px"
             style:height="{a.height}px"
-            aria-label="Stored logo, {a.width} × {a.height} pixels"
+            aria-label={t("Stored logo, {0} × {1} pixels", a.width, a.height)}
           ></canvas>
         </div>
       {/if}
@@ -261,7 +263,7 @@
   {/if}
   {#if !logo.busy && (logo.uploadDisabledReason ?? logo.removeDisabledReason) !== null}
     <p class="disabled-reason" data-testid="logo-disabled-reason">
-      {logo.uploadDisabledReason ?? logo.removeDisabledReason}
+      {t(logo.uploadDisabledReason ?? logo.removeDisabledReason ?? "")}
     </p>
   {/if}
 
@@ -272,23 +274,26 @@
         max={logo.progress?.total ?? 1}
         value={logo.progress?.done ?? 0}
       ></progress>
-      <p aria-live="polite">{progressLabel}. This cannot be stopped; keep the meter plugged in.</p>
+      <p aria-live="polite">
+        {t("{0}. This cannot be stopped; keep the meter plugged in.", progressLabel)}
+      </p>
     </div>
   {:else if logo.phase === "saving"}
     <div class="menu-save" data-testid="logo-menu-save" role="status" aria-live="polite">
       <p class="done">{writtenLabel}</p>
-      <h3>Save the settings on the meter</h3>
+      <h3>{t("Save the settings on the meter")}</h3>
       <ol>
-        <li>On the meter, open Settings.</li>
-        <li>Choose the startup logo duration.</li>
-        <li>Pick a value and save it (Disable keeps the startup screen off).</li>
+        <li>{t("On the meter, open Settings.")}</li>
+        <li>{t("Choose the startup logo duration.")}</li>
+        <li>{t("Pick a value and save it (Disable keeps the startup screen off).")}</li>
       </ol>
       <p class="unplug" data-testid="logo-menu-save-unplug">
-        Don't unplug the meter until the app says the settings are saved.
+        {t("Don't unplug the meter until the app says the settings are saved.")}
       </p>
       <p class="check" data-testid="logo-menu-save-status">
-        Checking the settings… not saved yet (check {logo.saveCheck.checks}){logo.saveCheck.error
-          ? `: ${logo.saveCheck.error.message}`
+        {t("Checking the settings… not saved yet (check {0})", logo.saveCheck.checks)}{logo
+          .saveCheck.error
+          ? `: ${translateMessage(logo.saveCheck.error.message)}`
           : ""}
       </p>
     </div>
@@ -296,16 +301,23 @@
     <p class="done" role="status">{writtenLabel}</p>
     {#if logo.written?.settings === "needs_menu_save" && logo.written.startup_duration !== null}
       <p class="done" data-testid="logo-menu-save-done">
-        The meter saved its settings. Startup screen: {logo.written.startup_duration}.
+        {t("The meter saved its settings. Startup screen: {0}.", t(logo.written.startup_duration))}
       </p>
     {/if}
   {:else if logo.phase === "failed" && logo.failure}
     {@const f = logo.failure}
     <div class="error" role="alert">
       <p>
-        {f.step} failed{f.chunk !== null ? ` at chunk ${f.chunk}` : ""}: {logo.error?.message}
+        {f.chunk !== null
+          ? t(
+              "{0} failed at chunk {1}: {2}",
+              t(f.step),
+              f.chunk,
+              translateMessage(logo.error?.message ?? ""),
+            )
+          : t("{0} failed: {1}", t(f.step), translateMessage(logo.error?.message ?? ""))}
       </p>
-      <p>{f.advice}</p>
+      <p>{t(f.advice)}</p>
     </div>
   {/if}
 </section>

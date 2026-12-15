@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import { MARK_STEPS, type MarkKind } from "../chartExtras";
   import InfoButton from "./InfoButton.svelte";
 
@@ -20,22 +21,22 @@
 
 <span
   class="mark-option"
-  title="Marks where the run's charge or energy reached each share of its total"
+  title={t("Marks where the run's charge or energy reached each share of its total")}
 >
-  <label for="{uid}-marks">Segment marks</label>
+  <label for="{uid}-marks">{t("Segment marks")}</label>
   <select
     id="{uid}-marks"
     value={marks}
     onchange={(e) => onChange(e.currentTarget.value as MarkKind, step)}
   >
     {#each KINDS as k (k)}
-      <option value={k}>{k}</option>
+      <option value={k}>{t(k)}</option>
     {/each}
   </select>
   <InfoButton key="section.segmentMarks" />
 </span>
 <span class="mark-option">
-  <label for="{uid}-step">Mark step</label>
+  <label for="{uid}-step">{t("Mark step")}</label>
   <select
     id="{uid}-step"
     value={String(step)}

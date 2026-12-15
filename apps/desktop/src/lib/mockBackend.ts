@@ -2245,6 +2245,7 @@ export class MockBackend {
       crc: "A175E4A0",
       size: 456896,
       stored_size: 456912,
+      release_notes_zh: "1. 模拟说明：改进 PD 抓包。\n2. 模拟说明：修复已知问题。",
       release_notes_en: "1. Demo note: improved PD capture.\n2. Demo note: minor fixes.",
     };
   }

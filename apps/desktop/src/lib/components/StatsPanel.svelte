@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   import Term from "./Term.svelte";
   import { isMissing, LIVE_STATS_SCOPE, statsView } from "../stats";
@@ -79,20 +80,20 @@
   >
 {/snippet}
 
-<aside class="stats panel" aria-label="Statistics">
+<aside class="stats panel" aria-label={t("Statistics")}>
   <div class="head">
     <div class="titled">
-      <h2>Stats</h2>
+      <h2>{t("Stats")}</h2>
       <InfoButton key="section.stats" />
-      <span class="scope">{LIVE_STATS_SCOPE}</span>
+      <span class="scope">{t(LIVE_STATS_SCOPE)}</span>
     </div>
     <button
       type="button"
       onclick={() => void controls.reset(deps)}
       disabled={!canReset}
       aria-keyshortcuts="r"
-      title="Zero the statistics (min, max, average, charge, energy). The chart history stays."
-      >Reset stats</button
+      title={t("Zero the statistics (min, max, average, charge, energy). The chart history stays.")}
+      >{t("Reset stats")}</button
     >
   </div>
 
@@ -107,15 +108,15 @@
 
   <dl class="totals">
     <div>
-      <dt>Elapsed</dt>
+      <dt>{t("Elapsed")}</dt>
       <dd><span class="value"><span class="digits">{view.elapsed}</span></span></dd>
     </div>
     <div>
-      <dt>Charge</dt>
+      <dt>{t("Charge")}</dt>
       <dd>{@render value(view.charge)}</dd>
     </div>
     <div>
-      <dt>Energy</dt>
+      <dt>{t("Energy")}</dt>
       <dd>{@render value(view.energy)}</dd>
     </div>
   </dl>
@@ -123,16 +124,16 @@
   <table>
     <thead>
       <tr>
-        <th scope="col"><span class="visually-hidden">Quantity</span></th>
-        <th scope="col">Min</th>
-        <th scope="col">Max</th>
-        <th scope="col">Avg</th>
+        <th scope="col"><span class="visually-hidden">{t("Quantity")}</span></th>
+        <th scope="col">{t("Min")}</th>
+        <th scope="col">{t("Max")}</th>
+        <th scope="col">{t("Avg")}</th>
       </tr>
     </thead>
     <tbody>
       {#each rows as row (row.name)}
         <tr>
-          <th scope="row">{row.name}</th>
+          <th scope="row">{t(row.name)}</th>
           <td>{@render value(row.values.min)}</td>
           <td>{@render value(row.values.max)}</td>
           <td>{@render value(row.values.avg)}</td>
@@ -152,16 +153,16 @@
         onkeydown={onConfirmKeydown}
       >
         <span id="clear-question"
-          >Clear the chart history? The meter stays connected and keeps measuring.</span
+          >{t("Clear the chart history? The meter stays connected and keeps measuring.")}</span
         >
         <span class="choices">
           <button
             type="button"
             onclick={() => void controls.confirmClear(deps)}
-            disabled={!canReset}>Clear</button
+            disabled={!canReset}>{t("Clear")}</button
           >
           <button type="button" bind:this={cancelButton} onclick={() => controls.cancelClear()}
-            >Cancel</button
+            >{t("Cancel")}</button
           >
         </span>
       </span>
@@ -171,8 +172,9 @@
         bind:this={clearButton}
         onclick={() => controls.requestClear()}
         disabled={!canReset}
-        title="Erase the chart history and what Export saves. The meter stays connected; recordings are not affected."
-        >Clear chart history…</button
+        title={t(
+          "Erase the chart history and what Export saves. The meter stays connected; recordings are not affected.",
+        )}>{t("Clear chart history…")}</button
       >
     {/if}
   </div>

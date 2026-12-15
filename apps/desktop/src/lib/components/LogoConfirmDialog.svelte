@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, tc } from "../i18n/index.svelte";
   /**
    * The Startup logo view's write confirmation (FR MEHQC0, AC .2): an alert dialog that
    * asks for the action's word to be typed; its button stays disabled until it matches
@@ -74,19 +75,19 @@
     onkeydown={onKey}
   >
     <h2 id="logo-confirm-title">
-      {action === "upload" ? "Upload this startup logo?" : "Remove the startup logo?"}
+      {action === "upload" ? t("Upload this startup logo?") : t("Remove the startup logo?")}
     </h2>
     <p id="logo-confirm-text">
       {action === "upload"
-        ? "The logo is written to the meter's flash and read back to check it."
-        : "The logo area on the meter's flash is cleared and read back to check it."}
-      The write cannot be stopped once it starts.
+        ? t("The logo is written to the meter's flash and read back to check it.")
+        : t("The logo area on the meter's flash is cleared and read back to check it.")}
+      {t("The write cannot be stopped once it starts.")}
     </p>
-    <p data-testid="logo-confirm-target">Writes to {target}</p>
-    <p data-testid="logo-confirm-duration">{durationText}</p>
+    <p data-testid="logo-confirm-target">{t("Writes to {0}", target)}</p>
+    <p data-testid="logo-confirm-duration">{t(durationText)}</p>
     <form onsubmit={submit}>
       <label>
-        <span>Type <strong>{want}</strong> to confirm</span>
+        <span>{tc("confirm", "Type")} <strong>{want}</strong> {t("to confirm")}</span>
         <input
           type="text"
           bind:value={typed}
@@ -96,9 +97,9 @@
         />
       </label>
       <div class="actions">
-        <button type="button" onclick={onCancel}>Cancel</button>
+        <button type="button" onclick={onCancel}>{t("Cancel")}</button>
         <button type="submit" class="primary danger" disabled={!matches}>
-          {action === "upload" ? "Upload" : "Remove"}
+          {action === "upload" ? t("Upload") : t("Remove")}
         </button>
       </div>
     </form>

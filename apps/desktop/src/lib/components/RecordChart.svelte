@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   import uPlot from "uplot";
   import "uplot/dist/uPlot.min.css";
   import type { OfflineRecord } from "../backend";
@@ -42,7 +43,7 @@
   });
 </script>
 
-<div class="record-chart" bind:this={el} aria-label="Record chart" role="img"></div>
+<div class="record-chart" bind:this={el} aria-label={t("Record chart")} role="img"></div>
 
 <style>
   .record-chart {

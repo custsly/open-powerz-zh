@@ -6,6 +6,7 @@
  * confirmation for anything classified above 5 V.
  */
 
+import { t } from "./i18n/index.svelte";
 import type {
   CableView,
   ConsoleLine,
@@ -73,7 +74,10 @@ export const SESSION_REASON =
 
 /** Why a `pd cmd` / `pd data` line whose value cannot be read is refused. */
 function unsureReason(text: string): string {
-  return `Cannot tell whether "${text}" is GoodCRC, which is never sent by hand: write it as pd cmd=<decimal> or pd data=<HEX>.`;
+  return t(
+    'Cannot tell whether "{0}" is GoodCRC, which is never sent by hand: write it as pd cmd=<decimal> or pd data=<HEX>.',
+    text,
+  );
 }
 
 const U64_MAX = 0xffff_ffff_ffff_ffffn;
@@ -138,7 +142,10 @@ function hasControl(text: string): boolean {
 
 /** Why a line with a control character is refused, as the backend words it. */
 function controlReason(text: string): string {
-  return `cannot tell what ${JSON.stringify(text)} sends: a console line is one command, with no control characters`;
+  return t(
+    "cannot tell what {0} sends: a console line is one command, with no control characters",
+    JSON.stringify(text),
+  );
 }
 
 /** `HH:MM:SS.mmm` in local time. */

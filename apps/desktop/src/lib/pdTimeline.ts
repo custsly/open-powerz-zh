@@ -4,6 +4,7 @@
  * range, and how dense markers merge into counted badges.
  */
 
+import { t } from "./i18n/index.svelte";
 import type { PdRow, PdStatusSample } from "./backend";
 import type { PdStore } from "./pdStore";
 import { THEME_COLORS, type ResolvedTheme } from "./theme";
@@ -230,7 +231,7 @@ export function pdStatusDroppedText(dropped: number): string | null {
   const n = dropped.toLocaleString("en-US");
   const cap = PD_STATUS_MAX_SAMPLES.toLocaleString("en-US");
   const what = dropped === 1 ? "status sample was" : "status samples were";
-  return `The oldest ${n} ${what} dropped: the chart keeps the newest ${cap}.`;
+  return t("The oldest {0} {1} dropped: the chart keeps the newest {2}.", n, t(what), cap);
 }
 
 /** The PD status blocks of a session, for plotting (FR TGE83D, AC .4), at most

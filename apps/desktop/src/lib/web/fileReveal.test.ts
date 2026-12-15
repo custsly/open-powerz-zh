@@ -56,8 +56,8 @@ describe("the saved-file toast actions (AC-R13Y5W.1)", () => {
 
   it("keeps the desktop toast's buttons and labels", () => {
     const body = fileActionsSnippet();
-    expect(body).toContain("{revealLabel}");
-    expect(body).toContain("Copy path");
+    expect(body).toContain("{t(revealLabel)}");
+    expect(body).toContain('{t("Copy path")}');
     expect(body).toMatch(/class="file-actions"/);
   });
 });

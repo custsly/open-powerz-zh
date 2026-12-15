@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /**
    * The firmware update's typed confirmation (FR V9SK55, AC .3): a modal dialog that
    * names the target version, warns to keep the meter connected and the laptop on power,
@@ -85,13 +86,14 @@
     tabindex="-1"
     onkeydown={onKey}
   >
-    <h2 id="firmware-confirm-title">Confirm firmware update</h2>
+    <h2 id="firmware-confirm-title">{t("Confirm firmware update")}</h2>
     <p id="firmware-confirm-text">
-      This installs firmware {version} on the meter. {UPDATE_WARNING}
+      {t("This installs firmware {0} on the meter.", version)}
+      {t(UPDATE_WARNING)}
     </p>
     <form onsubmit={onSubmit}>
       <label for="firmware-confirm-version"
-        >Type the version <strong>{version}</strong> to confirm</label
+        >{t("Type the version")} <strong>{version}</strong> {t("to confirm")}</label
       >
       <input
         id="firmware-confirm-version"
@@ -102,8 +104,8 @@
         use:focusOnMount
       />
       <div class="actions">
-        <button type="button" onclick={onCancel}>Cancel</button>
-        <button type="submit" class="primary" disabled={!confirmed}>Start update</button>
+        <button type="button" onclick={onCancel}>{t("Cancel")}</button>
+        <button type="submit" class="primary" disabled={!confirmed}>{t("Start update")}</button>
       </div>
     </form>
   </div>

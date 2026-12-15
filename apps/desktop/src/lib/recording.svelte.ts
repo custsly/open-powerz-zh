@@ -1,3 +1,4 @@
+import { t, translateMessage } from "./i18n/index.svelte";
 import {
   toUiError,
   type ExportFolded,
@@ -28,7 +29,7 @@ export interface RatePickerState {
 const RATE_LOCKED_WHILE_RECORDING = "Stop the recording to change the rate";
 
 /** Why a HID session cannot change the rate: it gives ADC snapshots only. */
-const RATE_HID_ONLY = hidOnlyBasicText("Rate change");
+const rateHidOnly = (): string => t(hidOnlyBasicText("Rate change"));
 
 /**
  * How the rate picker looks for a session state: disabled with an explanation
@@ -41,19 +42,19 @@ export function ratePicker(
   basicReadingsOnly = false,
 ): RatePickerState {
   // A HID session gives ADC snapshots only: no rate change, whatever the measured rate.
-  if (basicReadingsOnly) return { disabled: true, label: RATE_HID_ONLY };
+  if (basicReadingsOnly) return { disabled: true, label: rateHidOnly() };
   if (state === "rate_locked") {
     return {
       disabled: true,
       // Until enough records arrive to measure it, say so rather than show a number.
       label:
         rateSps === null
-          ? "Rate set on the meter (measuring…) — authentication unavailable"
-          : `Rate set on the meter: ${rateSps} SPS — authentication unavailable`,
+          ? t("Rate set on the meter (measuring…) — authentication unavailable")
+          : t("Rate set on the meter: {0} SPS — authentication unavailable", rateSps),
     };
   }
   // The backend refuses a rate change mid-recording: one file, one rate.
-  if (recording) return { disabled: true, label: RATE_LOCKED_WHILE_RECORDING };
+  if (recording) return { disabled: true, label: t(RATE_LOCKED_WHILE_RECORDING) };
   return { disabled: false, label: null };
 }
 
@@ -66,8 +67,8 @@ export function rateChange(
   { recording, basicReadingsOnly = false }: { recording: boolean; basicReadingsOnly?: boolean },
 ): RateChange {
   // A HID session has no rate change: the keys refuse with the disabled picker's label.
-  if (basicReadingsOnly) return { kind: "refused", notice: RATE_HID_ONLY };
-  if (recording) return { kind: "refused", notice: `${RATE_LOCKED_WHILE_RECORDING}.` };
+  if (basicReadingsOnly) return { kind: "refused", notice: rateHidOnly() };
+  if (recording) return { kind: "refused", notice: t(`${RATE_LOCKED_WHILE_RECORDING}.`) };
   return { kind: "set", sps };
 }
 
@@ -109,13 +110,13 @@ export function formatRecordingElapsed(ms: number): string {
 
 /** `1 row`, `1,234 rows`. */
 export function rowsText(rows: number): string {
-  return `${rows.toLocaleString("en-US")} ${rows === 1 ? "row" : "rows"}`;
+  return t(rows === 1 ? "{0} row" : "{0} rows", rows.toLocaleString("en-US"));
 }
 
-const countText = (n: number, unit: string): string => `${n} ${unit}${n === 1 ? "" : "s"}`;
+const countText = (n: number, unit: string): string => t(`{0} ${unit}${n === 1 ? "" : "s"}`, n);
 
 function gapsText(gaps: number): string {
-  return gaps === 0 ? "no gaps" : countText(gaps, "gap");
+  return gaps === 0 ? t("no gaps") : countText(gaps, "gap");
 }
 
 /** A long span in the largest unit that reads well: `30 seconds`, `10 minutes`, `3.3 hours`,
@@ -131,8 +132,11 @@ function spanText(seconds: number): string {
 /** How long the live chart buffer of `capacity` samples lasts at a rate (the session history
  * keeps far more), or that the rate is still unknown (`null` or 0). */
 export function memoryDepthText(capacity: number, rateSps: number | null): string {
-  if (rateSps === null || rateSps <= 0) return "Live chart buffer: measuring the rate…";
-  return `Live chart buffer: about ${spanText(capacity / rateSps)} at this rate. The session history keeps far more.`;
+  if (rateSps === null || rateSps <= 0) return t("Live chart buffer: measuring the rate…");
+  return t(
+    "Live chart buffer: about {0} at this rate. The session history keeps far more.",
+    spanText(capacity / rateSps),
+  );
 }
 
 /** The word before the time in the recording indicator. */
@@ -142,7 +146,7 @@ export function recordingWord(paused: boolean): "REC" | "PAUSED" {
 
 /** What the top bar shows while recording: elapsed time and rows written. */
 export function recordingIndicator(elapsedMs: number, rows: number, paused = false): string {
-  return `${recordingWord(paused)} ${formatRecordingElapsed(elapsedMs)}${recordingRowsSuffix(rows)}`;
+  return `${t(recordingWord(paused))} ${formatRecordingElapsed(elapsedMs)}${recordingRowsSuffix(rows)}`;
 }
 
 /** The rows part of the indicator, ` · 1,234 rows` (the top bar hides it visually when narrow). */
@@ -161,11 +165,11 @@ export function recordingSummaryText(
   summary: RecordingSummary,
   path: string | null = null,
 ): string {
-  const counts = `${rowsText(summary.rows)} written, ${gapsText(summary.gaps.length)}.`;
+  const counts = t("{0} written, {1}.", rowsText(summary.rows), gapsText(summary.gaps.length));
   const text = summary.disconnected
-    ? `Recording stopped: the meter was unplugged. ${counts}`
-    : `${RULE_ENDS[summary.ended] ?? "Recording saved:"} ${counts}`;
-  return path === null ? text : `${text} File: ${path}`;
+    ? t("Recording stopped: the meter was unplugged. {0}", counts)
+    : `${t(RULE_ENDS[summary.ended] ?? "Recording saved:")} ${counts}`;
+  return path === null ? text : t("{0} File: {1}", text, path);
 }
 
 /** `YYYY-MM-DD HH:MM:SS` in local time. */
@@ -178,13 +182,16 @@ function localTimestamp(ms: number): string {
 /** The notice shown once an export has finished: rows written and the file, and what of
  * a folded history was left out and when the file starts (AC-AXHK2W.14). */
 export function exportNoticeText(result: ExportResult): string {
-  const text = `Exported ${rowsText(result.rows)} to ${result.path}`;
+  const text = t("Exported {0} to {1}", rowsText(result.rows), result.path);
   const folded = result.folded;
   if (!folded) return text;
-  const samples = `${folded.samples.toLocaleString("en-US")} samples`;
-  return (
-    `${text}. The oldest ${formatRecordingElapsed(folded.ms)} (${samples}) was folded and ` +
-    `left out; the file starts at ${localTimestamp(folded.start_unix_ms)}.`
+  const samples = t("{0} samples", folded.samples.toLocaleString("en-US"));
+  return t(
+    "{0}. The oldest {1} ({2}) was folded and left out; the file starts at {3}.",
+    text,
+    formatRecordingElapsed(folded.ms),
+    samples,
+    localTimestamp(folded.start_unix_ms),
   );
 }
 
@@ -273,7 +280,9 @@ export class Recording {
         : {
             tone: error ? "error" : "info",
             message: error?.message ?? null,
-            text: [notice, error?.hint].filter(Boolean).join(" "),
+            text: [notice, error?.hint ? translateMessage(error.hint) : null]
+              .filter(Boolean)
+              .join(" "),
             path: this.savedPath,
           },
     );
@@ -416,7 +425,7 @@ export class Recording {
         break;
       case "failed":
         this.error = event.error;
-        this.notice = `Recording stopped; ${rowsText(event.rows)} kept.`;
+        this.notice = t("Recording stopped; {0} kept.", rowsText(event.rows));
         // The rows before the failure are in the file: keep its reveal and copy actions.
         if (event.rows > 0) this.savedPath = this.path;
         this.#publish();
@@ -436,7 +445,7 @@ export class Recording {
    * failed): stop showing it as running. */
   sessionEnded(): void {
     if (this.phase === "idle") return;
-    this.notice = "Recording ended with the session.";
+    this.notice = t("Recording ended with the session.");
     if (this.rows > 0) this.savedPath = this.path;
     this.#publish();
     this.#end();

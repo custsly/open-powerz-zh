@@ -5,6 +5,7 @@
  * the row limit does (FR 4PJRVK, AC .3): past it, the oldest rows go and are counted.
  */
 
+import { t } from "./i18n/index.svelte";
 import type { PdDirection, PdRow } from "./backend";
 
 /** What the packet table shows. */
@@ -32,7 +33,11 @@ export const PD_MAX_ROWS = 100_000;
 export function pdDroppedText(dropped: number): string | null {
   if (dropped === 0) return null;
   const n = dropped.toLocaleString("en-US");
-  return `Dropped the oldest ${n} ${dropped === 1 ? "record" : "records"}: a capture keeps the last ${PD_MAX_ROWS.toLocaleString("en-US")}.`;
+  return t(
+    "Dropped the oldest {0}: a capture keeps the last {1}.",
+    t(dropped === 1 ? "{0} record" : "{0} records", n),
+    PD_MAX_ROWS.toLocaleString("en-US"),
+  );
 }
 
 /** Code of a missing value in the interned columns. */

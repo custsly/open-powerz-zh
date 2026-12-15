@@ -4,6 +4,7 @@
  * `range_stats` answers charge, energy and the averages from the raw samples.
  */
 
+import { t } from "./i18n/index.svelte";
 import type { RangeStats } from "./backend";
 import type { TimeRange } from "./chartView";
 import { formatSessionTime } from "./chartSeries";
@@ -102,18 +103,18 @@ export function rulerReadout(v: RulerValues, pending = false): RulerReadoutItem[
   const withUnit = (value: number | null, decimals: number, unit: string): string =>
     pending ? RULER_PENDING : `${formatFixed(value, decimals)} ${unit}`;
   return [
-    { name: "Delta time", label: "ΔT", text: formatSessionTime(v.deltaMs, 3) },
-    { name: "Delta charge", label: "ΔAh", text: withUnit(v.chargeAh, 6, "Ah") },
-    { name: "Delta energy", label: "ΔWh", text: withUnit(v.energyWh, 6, "Wh") },
-    { name: "Average voltage", label: "Avg V", text: withUnit(v.vbusV, 3, "V") },
-    { name: "Average current", label: "Avg A", text: withUnit(v.ibusA, 3, "A") },
-    { name: "Average power", label: "Avg W", text: withUnit(v.powerW, 3, "W") },
+    { name: t("Delta time"), label: "ΔT", text: formatSessionTime(v.deltaMs, 3) },
+    { name: t("Delta charge"), label: "ΔAh", text: withUnit(v.chargeAh, 6, "Ah") },
+    { name: t("Delta energy"), label: "ΔWh", text: withUnit(v.energyWh, 6, "Wh") },
+    { name: t("Average voltage"), label: t("Avg V"), text: withUnit(v.vbusV, 3, "V") },
+    { name: t("Average current"), label: t("Avg A"), text: withUnit(v.ibusA, 3, "A") },
+    { name: t("Average power"), label: t("Avg W"), text: withUnit(v.powerW, 3, "W") },
   ];
 }
 
 /** The readout as one sentence for a screen reader. */
 export function rulerAnnouncement(items: readonly RulerReadoutItem[]): string {
-  return `Ruler: ${items.map((i) => `${i.name} ${i.text}`).join(", ")}`;
+  return t("Ruler: {0}", items.map((i) => `${i.name} ${i.text}`).join(t(", ")));
 }
 
 /** Where `ms` lies against `view`: before it, in it (ends included) or after it. */

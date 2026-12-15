@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n/index.svelte";
   /** One tile per connected meter (FR 1HHT03): its name, serial suffix and live readout,
    * two side by side on a wide window and stacked on a narrow one. */
   import type { Snippet } from "svelte";
@@ -53,7 +54,7 @@
 
 <!-- Side by side only on a wide window: a media query, so the tiles stack in the same frame
      the window narrows, never after a late resize event. -->
-<section class="meter-grid" class:paired={meters.entries.length >= 2} aria-label="Meters">
+<section class="meter-grid" class:paired={meters.entries.length >= 2} aria-label={t("Meters")}>
   {#each meters.entries as entry (entry.listing.id)}
     {@const title = tileTitle(entry.listing, entry.session.details?.serial ?? null, {
       hidden: hideSerial,
@@ -68,7 +69,7 @@
           >{badgeLabel(entry.session.state)}</span
         >
         <button type="button" class="expand" onclick={() => onExpand(entry.listing.id)}>
-          Expand
+          {t("Expand")}
         </button>
       </header>
       <MeterControls
