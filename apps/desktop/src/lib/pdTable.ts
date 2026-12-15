@@ -3,7 +3,7 @@
  * row window, following new rows, the hex view and the texts of a row.
  */
 
-import { isChinese, t, tc } from "./i18n/index.svelte";
+import { t } from "./i18n/index.svelte";
 import type { PdDirection, PdRow } from "./backend";
 
 /** The rows a virtual list renders: `[start, end)`. */
@@ -108,11 +108,11 @@ export function hexCells(
 export function directionLabel(d: PdDirection | null): string {
   switch (d) {
     case "source_to_sink":
-      return t("Source → Sink");
+      return "Source → Sink";
     case "sink_to_source":
-      return t("Sink → Source");
+      return "Sink → Source";
     case "cable":
-      return t("Cable");
+      return "Cable";
     default:
       return "";
   }
@@ -123,63 +123,11 @@ export function timeLabel(ms: number): string {
   return `${(ms / 1000).toFixed(3)} s`;
 }
 
-/** Keep unknown event codes so the user can compare them with the wire data. */
-export function pdEventName(name: string): string {
-  const code = /^Event (0x[\da-f]+)$/i.exec(name)?.[1];
-  return code ? t("Event {0}", code) : t(name);
-}
-
-/** Translate only the decoder's known PDO/RDO phrases. Keep the protocol
- * identifiers, measurements, numbering and manufacturer strings intact. */
-export function pdSummary(source: string): string {
-  if (!isChinese()) return source;
-  const prefix =
-    /^(?:(?:EPR_)?(?:Source_Capabilities|Request)|Vendor_Defined): /.exec(source)?.[0] ?? "";
-  if (!prefix && source.includes(": ")) return source;
-  const body = source.slice(prefix.length);
-  const localized = body
-    .replace(
-      /(^|, |^#\d+ )(Fixed|Variable|Battery|Reserved)(?= [#\d])/g,
-      (_, lead: string, kind: string) => lead + tc("pd", kind),
-    )
-    .replace(
-      /^(#\d+ )\(unknown PDO\)$/,
-      (_, position: string) => position + "(" + t("unknown PDO") + ")",
-    )
-    .replace(/^Unstructured(?= \(SVID |, SVID )/, t("Unstructured"));
-  return prefix + localized;
-}
-
-/** A field can hold a whole PDO, a message family or decoder-generated flags.
- * Device-provided text is displayed verbatim, even when it coincides with a label. */
-export function pdFieldMeaning(name: string, meaning: string): string {
-  if (!isChinese() || name === "Manufacturer String") return meaning;
-  if (/^PDO \d+$/.test(name) || name === "VDM Header") return pdSummary(meaning);
-  if (name === "Message Type") {
-    return meaning.replace(
-      /\((Control|Data|Extended)\)$/,
-      (_, family: string) => "(" + tc("pd", family) + ")",
-    );
-  }
-  const bytes = /^(\d+) bytes$/.exec(meaning);
-  if (bytes?.[1]) return t("{0} bytes", bytes[1]);
-  const numbered =
-    /^(Reserved|reserved|Fixed battery|Hot-swappable battery|Sink Operational PDP|SVID Specific)( .+)$/.exec(
-      meaning,
-    );
-  if (numbered?.[1] && numbered[2]) return tc("pd", numbered[1]) + numbered[2];
-  return meaning
-    .split(", ")
-    .map((part) => t(part))
-    .join(", ");
-}
-
 /** The screen reader label of a row; rows are numbered from 1 for people, counting
  * from the table's first index `first` (the last clear). */
 export function rowLabel(r: PdRow, first = 0): string {
   const head = t("Row {0}, {1}", r.index - first + 1, timeLabel(r.elapsed_ms));
-  if (r.kind === "event")
-    return t("{0}, event {1}: {2}", head, pdEventName(r.name), pdEventName(r.summary));
-  const dir = directionLabel(r.direction).replace("→", t("to"));
-  return t("{0}, {1} {2}, {3}: {4}", head, r.sop ?? "", r.name, dir, pdSummary(r.summary));
+  if (r.kind === "event") return t("{0}, event {1}: {2}", head, r.name, r.summary);
+  const dir = directionLabel(r.direction).replace("→", "to");
+  return t("{0}, {1} {2}, {3}: {4}", head, r.sop ?? "", r.name, dir, r.summary);
 }

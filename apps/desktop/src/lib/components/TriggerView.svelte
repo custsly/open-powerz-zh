@@ -537,7 +537,9 @@
       <p class="muted">{t("No request yet.")}</p>
     {/if}
     <p class="live">
-      <span id="trigger-live-vbus-label">{t("Live")} <Term key="term.vbus">VBUS</Term></span>
+      <span id="trigger-live-vbus-label"
+        >{t("Live")} <Term key="term.vbus">{tc("readout", "VBUS")}</Term></span
+      >
       <output aria-labelledby="trigger-live-vbus-label"
         >{panel.vbusV === null ? "—" : `${panel.vbusV.toFixed(2)} V`}</output
       >

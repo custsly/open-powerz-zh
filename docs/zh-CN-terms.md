@@ -8,6 +8,8 @@
 | --- | --- | --- |
 | Meter | 测试仪（设备）/ 实时测量（选项卡） | 按界面位置区分设备名称与测量页面。 |
 | Meter settings | 测试仪设置 | 这里的语言选项控制测试仪屏幕。应用界面语言单独设置。 |
+| VBUS / IBUS | 电压（VBUS）/ 电流（IBUS） | 实时读数保留缩写，曲线图例和统计表用“电压”“电流”。PD 报文表头保留 VBUS、IBUS。 |
+| Whole session | 所有时间 | 显示本次测量的完整时间范围。 |
 | Sample rate / SPS | 采样率 / 每秒采样次数 | 与界面刷新率分开。 |
 | Chart / Ruler | 曲线 / 游标测量 | “游标测量”为本分支译法，用两个游标划定测量区间。 |
 | Charge / Energy | 容量（Ah）/ 能量（Wh） | 前者按电流积分，后者按功率积分。注意与充电功率（W）区分。 |
@@ -26,5 +28,7 @@
 | Cable / E-Marker | 线缆 / 电子标记芯片 | [KM003C 常用功能](https://power-z.cn/blogs/power-z-km003c/ten%20common%20functions)中称“线材检测”。 |
 | Startup logo | 开机画面 | [个性化开机画面设置](https://power-z.cn/zh-hans-cn/blogs/power-z-km003c/power-z-km003c个性化开机画面设置) |
 | Firmware update | 固件升级 | [厂商固件更新说明](https://www.power-z.cn/blogs/新闻/power-z-km003c-2.0.7) |
+
+PD 协议分析的按钮、表头和帮助使用中文。报文名称、事件、传输方向、摘要和解码字段直接显示原文。例如 `Source_Capabilities: Fixed 5.00 V 3.00 A`、`Header` 和 `Message Type` 在切换界面语言后保持不变。参见[模拟抓包示例](images/pd-zh-CN.png)。
 
 PD 抓包用于观察通信。协议诱骗会向充电器发出请求，可能使 VBUS 电压上升。界面保留 PDO、RDO、SOP、PPS、AVS 等协议缩写和单位符号，方便与报文及测试仪读数对照。术语弹窗根据 [open-powerz 英文释义](../apps/desktop/src/lib/glossary.ts)翻译，协议和数据格式参见[项目协议文档](protocol.md)。

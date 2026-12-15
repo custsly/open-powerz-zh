@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, tc } from "../i18n/index.svelte";
+  import { t } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   import Term from "./Term.svelte";
   import { untrack } from "svelte";
@@ -12,9 +12,6 @@
     directionLabel,
     FollowState,
     hexCells,
-    pdEventName,
-    pdFieldMeaning,
-    pdSummary,
     rowLabel,
     timeLabel,
     visibleRange,
@@ -147,14 +144,14 @@
       String(r.index - pd.firstIndex + 1),
       timeLabel(r.elapsed_ms),
       r.sop ?? "",
-      message ? r.name : pdEventName(r.name),
+      r.name,
       message && r.message_id !== null ? String(r.message_id) : "",
       directionLabel(r.direction),
       message && r.objects !== null ? String(r.objects) : "",
       r.spec_revision ?? "",
       `${r.vbus_v.toFixed(2)} V`,
       `${r.ibus_a.toFixed(2)} A`,
-      message ? pdSummary(r.summary) : pdEventName(r.summary),
+      r.summary,
     ];
   }
 
@@ -454,13 +451,11 @@
 
 {#snippet treeNode(field: PdField, path: string, level: number)}
   {@const open = field.children.length > 0 ? !!expanded[path] : undefined}
-  {@const name = tc("pd", field.name)}
-  {@const meaning = pdFieldMeaning(field.name, field.meaning)}
   <div
     role="treeitem"
     class="node"
     data-path={path}
-    aria-label="{name}: {meaning}"
+    aria-label="{field.name}: {field.meaning}"
     aria-level={level}
     aria-selected={fieldPath === path}
     aria-expanded={open}
@@ -483,10 +478,8 @@
       {:else}
         <span class="twisty"></span>
       {/if}
-      <span class="name" title={name === field.name ? name : name + " (" + field.name + ")"}
-        >{name}</span
-      >
-      <span class="meaning" title={meaning}>{meaning}</span>
+      <span class="name" title={field.name}>{field.name}</span>
+      <span class="meaning" title={field.meaning}>{field.meaning}</span>
     </div>
     {#if open}
       <div role="group">
@@ -556,7 +549,7 @@
     <select id="pd-type" bind:value={typeChoice}>
       <option value="">{t("All")}</option>
       {#each typeOptions as name (name)}
-        <option value={name}>{pdEventName(name)}</option>
+        <option value={name}>{name}</option>
       {/each}
     </select>
     <label for="pd-sop"><Term key="term.sop">SOP</Term></label>

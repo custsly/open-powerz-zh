@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "../i18n/index.svelte";
+  import { t, tc } from "../i18n/index.svelte";
   import InfoButton from "./InfoButton.svelte";
   import Term from "./Term.svelte";
   import { DASH, currentDirectionText, readoutView } from "../format";
@@ -9,6 +9,8 @@
   let { session }: { session: Session } = $props();
 
   const view = $derived(readoutView(session.latest, session.tempC, session.rateSps));
+  const voltageLabel = $derived(tc("readout", "VBUS"));
+  const currentLabel = $derived(tc("readout", "IBUS"));
   const direction = $derived(currentDirectionText(session.latest?.ibus_a));
   /** The data and CC lines below the tiles: [name, value]. */
   const secondary = $derived<[string, string][]>([
@@ -23,16 +25,16 @@
   <span class="readout-info"><InfoButton key="section.meter" /></span>
   <div class="primary">
     <div class="cell">
-      <span class="label"><Term key="term.vbus">VBUS</Term></span>
-      <span class="value" aria-label="VBUS"
+      <span class="label"><Term key="term.vbus">{voltageLabel}</Term></span>
+      <span class="value" aria-label={voltageLabel}
         ><span class="digits" class:empty={view.vbus === DASH}>{view.vbus}</span><span class="unit"
           >V</span
         ></span
       >
     </div>
     <div class="cell">
-      <span class="label"><Term key="term.ibus">IBUS</Term></span>
-      <span class="value" aria-label="IBUS"
+      <span class="label"><Term key="term.ibus">{currentLabel}</Term></span>
+      <span class="value" aria-label={currentLabel}
         ><span class="digits" class:empty={view.ibus === DASH}>{view.ibus}</span><span class="unit"
           >A</span
         ><span class="arrow" aria-hidden="true" title={direction ? t(direction) : undefined}

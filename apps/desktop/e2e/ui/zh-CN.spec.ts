@@ -18,7 +18,22 @@ test("the display language changes live, independently of the meter and its samp
   page,
 }) => {
   await begin(page);
-  await expect(page.locator(".readout")).toContainText("功率");
+  const labels = page.locator(".readout .primary .label");
+  const series = page.locator(".legend .series");
+  const stats = page.locator(".stats tbody th");
+  await expect(labels).toHaveText(["电压（VBUS）", "电流（IBUS）", "功率", "温度"]);
+  await expect(series).toHaveText([
+    "电压 (V)",
+    "电流 (A)",
+    "功率 (W)",
+    "D+ (V)",
+    "D− (V)",
+    "CC1 (V)",
+    "CC2 (V)",
+  ]);
+  await expect(stats).toHaveText(["电压", "电流", "功率"]);
+  await button(page, "所有时间").click();
+  await expect(button(page, "所有时间")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".stats")).toContainText("容量");
   await expect(page.locator(".stats")).toContainText("能量");
   await expect.poll(async () => (await chartSeriesLengths(page)).vbus).toBeGreaterThan(5);
@@ -35,12 +50,17 @@ test("the display language changes live, independently of the meter and its samp
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".badge")).toHaveText("Streaming");
   await expect(tab(page, "Meter")).toBeVisible();
+  await expect(labels).toHaveText(["VBUS", "IBUS", "Power", "Temp"]);
+  await expect(stats).toHaveText(["VBUS", "IBUS", "Power"]);
+  await expect(button(page, "Whole session")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".meter-settings")).toContainText("Language");
   await expect.poll(async () => (await chartSeriesLengths(page)).vbus).toBeGreaterThan(vbus);
   await choice.selectOption("zh-CN");
   await expect(page.locator(".badge")).toHaveText("采样中");
   await expect(deviceLanguage).toHaveText(before);
   await expect(tab(page, "实时测量")).toBeVisible();
+  await expect(labels).toHaveText(["电压（VBUS）", "电流（IBUS）", "功率", "温度"]);
+  await expect(button(page, "所有时间")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("设备", { exact: true })).toHaveValue(DEMO_LOAD);
 });
 
@@ -99,7 +119,7 @@ test("small desktop windows keep the language control accessible", async ({ page
   await expect(page.locator("#about")).not.toBeVisible();
 });
 
-test("PD decoding keeps message identifiers and translates the field tree", async ({ page }) => {
+test("PD table controls use Chinese while decoder output stays in English", async ({ page }) => {
   await begin(page);
   await tab(page, "PD 协议分析").click();
   await button(page, "开始抓包").click();
@@ -107,14 +127,41 @@ test("PD decoding keeps message identifiers and translates the field tree", asyn
     .locator('[role="row"][data-kind="message"]')
     .filter({ hasText: "Source_Capabilities" })
     .first();
-  await expect(source).toContainText("Source_Capabilities: 固定电压 5.00 V 3.00 A");
+  for (const name of ["时间", "方向", "摘要"])
+    await expect(page.getByRole("columnheader", { name, exact: true })).toBeVisible();
+  await expect(source).toContainText("Source_Capabilities: Fixed 5.00 V 3.00 A");
   await button(page, "停止抓包").click();
   await source.click();
-  const header = page.getByRole("treeitem", { name: /报文头/ }).first();
-  await expect(header.locator(".name").first()).toHaveAttribute("title", "报文头 (Header)");
+  const header = page.getByRole("treeitem", { name: /^Header:/ }).first();
+  await expect(header.locator(".name").first()).toHaveAttribute("title", "Header");
   if ((await header.getAttribute("aria-expanded")) === "false")
     await header.locator("button").first().click();
-  await expect(page.getByRole("tree")).toContainText("报文类型");
+  const tree = page.getByRole("tree");
+  await expect(tree).toContainText("Message Type");
+  await expect(tree).toContainText("Revision 3.x");
+  const pdo = tree.getByRole("treeitem", { name: /^PDO 1:/ }).first();
+  if ((await pdo.getAttribute("aria-expanded")) === "false")
+    await pdo.locator("button").first().click();
+  await expect(tree).toContainText("PDO Type");
+  await expect(tree).toContainText("Fixed Supply");
+
+  // The same selected packet, expanded fields and hex bytes survive a language switch.
+  const packet = async () => ({
+    row: await source.innerText(),
+    fields: await tree.innerText(),
+    bytes: await page.locator(".details .hex").innerText(),
+  });
+  const before = await packet();
+  await button(page, "关于").click();
+  const choice = page.locator("#about select");
+  for (const [language, name] of [
+    ["en", "Summary"],
+    ["zh-CN", "摘要"],
+  ] as const) {
+    await choice.selectOption(language);
+    await expect(page.getByRole("columnheader", { name, exact: true })).toBeVisible();
+    expect(await packet()).toEqual(before);
+  }
 });
 
 test("only the mock meter sees simulated requests and cancelling a warning sends none", async ({

@@ -1,6 +1,10 @@
 /** Simplified Chinese strings for live measurements, charts and recordings. */
 export const measurements: Record<string, string> = {
   "Live readout": "实时读数",
+  "readout.VBUS": "电压（VBUS）",
+  "readout.IBUS": "电流（IBUS）",
+  VBUS: "电压",
+  IBUS: "电流",
   Power: "功率",
   Temp: "温度",
   Temperature: "温度",
@@ -41,7 +45,7 @@ export const measurements: Record<string, string> = {
   "10 s": "10 秒",
   "1 min": "1 分钟",
   "10 min": "10 分钟",
-  "Whole session": "全时段",
+  "Whole session": "所有时间",
   Live: "实时",
   "Pause the chart on this range; the stream and any recording keep running":
     "暂停曲线滚动，保持当前显示范围。采样和记录继续进行。",
@@ -64,7 +68,7 @@ export const measurements: Record<string, string> = {
   "Attach / detach": "连接 / 断开",
   Other: "其他",
   "Chart. Click or drag to move the playhead, Alt-drag to zoom to a range, middle-drag or Shift-drag to pan, double-click to fit the session; the wheel or a pinch zooms, Shift-wheel or a horizontal scroll pans; left and right arrows step the playhead, up and down arrows zoom, J, K and L shuttle the playhead, Home jumps to the session start, End returns to live.":
-    "测量曲线。单击或拖动可移动时间游标。按住 Alt 拖动可放大选区，按住鼠标中键或 Shift 拖动可平移。双击可显示全时段。滚动滚轮或双指捏合可缩放，按住 Shift 滚动滚轮或水平滚动可平移。左右方向键逐步移动游标，上下方向键缩放，J、K、L 键控制游标回退、停止或前进。Home 键跳至起点，End 键返回实时视图。",
+    "测量曲线。单击或拖动可移动时间游标。按住 Alt 拖动可放大选区，按住鼠标中键或 Shift 拖动可平移。双击可显示所有时间的测量数据。滚动滚轮或双指捏合可缩放，按住 Shift 滚动滚轮或水平滚动可平移。左右方向键逐步移动游标，上下方向键缩放，J、K、L 键控制游标回退、停止或前进。Home 键跳至起点，End 键返回实时视图。",
   "No data": "无数据",
   "coarser before here": "此前数据已降采样",
   Series: "测量曲线",
@@ -158,6 +162,8 @@ export const measurements: Record<string, string> = {
   Samples: "采样点数",
   Interval: "采样间隔",
   Channel: "通道",
+  "VBUS (V)": "电压 (V)",
+  "IBUS (A)": "电流 (A)",
   "Power (W)": "功率 (W)",
   "Offline records": "离线记录",
   "Downloading {0} of {1}…": "正在下载第 {0} 条，共 {1} 条…",

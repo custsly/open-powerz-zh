@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { GLOSSARY } from "../glossary";
 import { firmwareNotes } from "../firmwareFile";
-import { pdSummary, pdFieldMeaning } from "../pdTable";
+import { rowLabel } from "../pdTable";
 import { deviceOptionLabel } from "../format";
 import type { DeviceListing, FirmwareFileInfo } from "../backend";
 import {
@@ -49,17 +49,41 @@ describe("desktop UI language", () => {
     expect(t("Trigger")).toBe("协议诱骗");
     expect(t("Charge")).toBe("容量");
     expect(t("Energy")).toBe("能量");
-    expect(pdSummary("Source_Capabilities: Fixed 5.00 V 3.00 A")).toBe(
-      "Source_Capabilities: 固定电压 5.00 V 3.00 A",
-    );
-    expect(pdFieldMeaning("Manufacturer String", "Fixed")).toBe("Fixed");
-    expect(pdFieldMeaning("Message Type", "Request (Data)")).toBe("Request (数据报文)");
+    expect(t("Whole session")).toBe("所有时间");
+    expect(tc("readout", "VBUS")).toBe("电压（VBUS）");
+    expect(tc("readout", "IBUS")).toBe("电流（IBUS）");
+    expect(t("VBUS")).toBe("电压");
+    expect(t("IBUS")).toBe("电流");
+    expect(t("VBUS (V)")).toBe("电压 (V)");
+    expect(t("IBUS (A)")).toBe("电流 (A)");
     chooseLanguage("en");
     expect(tc("tab", "Trigger")).toBe("Trigger");
     expect(t("Language")).toBe("Language");
-    expect(pdSummary("Source_Capabilities: Fixed 5.00 V 3.00 A")).toBe(
-      "Source_Capabilities: Fixed 5.00 V 3.00 A",
-    );
+    expect(tc("readout", "VBUS")).toBe("VBUS");
+    expect(tc("readout", "IBUS")).toBe("IBUS");
+    expect(t("Whole session")).toBe("Whole session");
+  });
+  it("keeps the decoded PD summary in screen reader labels in both languages", () => {
+    const summary = "Source_Capabilities: Fixed 5.00 V 3.00 A, Battery 9.00 V 27.00 W";
+    for (const language of ["zh-CN", "en"] as const) {
+      chooseLanguage(language);
+      expect(
+        rowLabel({
+          index: 0,
+          elapsed_ms: 12,
+          kind: "message",
+          sop: "SOP",
+          name: "Source_Capabilities",
+          message_id: 0,
+          direction: "source_to_sink",
+          objects: 2,
+          spec_revision: "3.x",
+          vbus_v: 5,
+          ibus_a: 0,
+          summary,
+        }),
+      ).toContain(summary);
+    }
   });
   it("keeps paths, unknown diagnostics, masked serials and raw values intact", () => {
     chooseLanguage("zh-CN");
